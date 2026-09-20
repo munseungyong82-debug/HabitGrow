@@ -1,0 +1,28 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "habit-party-toitnow",
+          "appId": "1:40341509771:android:cbedb88fc5b7f8a8e9e68e",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "habit-party-toitnow",
+          "configurations": {
+            "android": "1:40341509771:android:cbedb88fc5b7f8a8e9e68e",
+            "ios": "1:40341509771:ios:18e65084c8158459e9e68e",
+            "macos": "1:40341509771:ios:52203f8824e98ee1e9e68e",
+            "web": "1:40341509771:web:6f4978ddb7dbd6dfe9e68e",
+            "windows": "1:40341509771:web:6e65b2315c89070ae9e68e"
+          }
+        }
+      }
+    }
+  },
+  "functions": {
+    "source": "functions"
+  }
+}
