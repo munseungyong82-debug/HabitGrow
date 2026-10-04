@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
+import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:habit_party/features/payment/presentation/payment_screen.dart';
+import 'package:habit_party/core/services/payment_service.dart';
 
 class RechargeScreen extends ConsumerStatefulWidget {
   const RechargeScreen({super.key});
@@ -13,74 +13,138 @@ class RechargeScreen extends ConsumerStatefulWidget {
 }
 
 class _RechargeScreenState extends ConsumerState<RechargeScreen> {
-  int _selectedAmount = 10000; // 기본 선택 금액 1만원
-  final _currencyFormat = NumberFormat('#,###');
+  bool _isLoading = true;
+  bool _isProcessing = false;
+  
+  Package? _selectedPackage;
+  List<Package> _pointPackages = [];
+  Package? _resurrectionTicket;
 
-  final List<int> _chargeOptions = [
-    5000,
-    10000,
-    30000,
-    50000,
-    100000,
-  ];
+  @override
+  void initState() {
+    super.initState();
+    _fetchPointShop();
+  }
+
+  Future<void> _fetchPointShop() async {
+    final paymentService = ref.read(paymentServiceProvider);
+    
+    final user = FirebaseAuth.instance.currentUser;
+    if (user != null) {
+      await paymentService.login(user.uid);
+    }
+
+    try {
+      // Get all offerings
+      final offerings = await Purchases.getOfferings();
+      
+      // Look for our specific point_shop offering
+      final pointShop = offerings.all['point_shop'];
+      
+      if (pointShop != null && pointShop.availablePackages.isNotEmpty) {
+        final List<Package> points = [];
+        for (var package in pointShop.availablePackages) {
+          if (package.identifier.startsWith('point_')) {
+            points.add(package);
+          } else if (package.identifier == 'ticket_1') {
+            _resurrectionTicket = package;
+          }
+        }
+        
+        // Sort points by price ascending
+        points.sort((a, b) => a.storeProduct.price.compareTo(b.storeProduct.price));
+        
+        setState(() {
+          _pointPackages = points;
+          if (points.isNotEmpty) {
+            _selectedPackage = points.first; // Default selection
+          }
+          _isLoading = false;
+        });
+      } else {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      setState(() {
+        _isLoading = false;
+      });
+      print('Failed to load point shop: $e');
+    }
+  }
 
   Future<void> _processPayment() async {
-    // 2단계: 결제 PG 연동 (PaymentScreen 호출)
-    final result = await Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => PaymentScreen(amount: _selectedAmount),
-      ),
-    );
+    if (_selectedPackage == null) return;
 
-    // 결제창에서 돌아왔을 때 결과 처리
-    if (result != null && result is Map<String, String>) {
-      final isSuccess = result['imp_success'] == 'true';
-      if (isSuccess) {
-        // 결제 성공 -> 파이어베이스 업데이트 로직
-        try {
-          final user = FirebaseAuth.instance.currentUser;
-          if (user != null) {
-            final batch = FirebaseFirestore.instance.batch();
-            final userRef = FirebaseFirestore.instance.collection('users').doc(user.uid);
-            
-            // 1. 포인트 증가
-            batch.update(userRef, {'points': FieldValue.increment(_selectedAmount)});
-            
-            // 2. 결제 내역 기록
-            final txRef = userRef.collection('transactions').doc();
-            batch.set(txRef, {
-              'id': txRef.id,
-              'amount': _selectedAmount,
-              'type': 'charge', // charge, refund, stake, reward
-              'title': '포인트 충전',
-              'createdAt': FieldValue.serverTimestamp(),
-            });
+    setState(() {
+      _isProcessing = true;
+    });
 
-            await batch.commit();
-          }
+    try {
+      final customerInfo = await Purchases.purchasePackage(_selectedPackage!);
+      
+      // If purchase succeeds, RevenueCat handles the receipt.
+      // We manually add points in Firestore as it's a consumable.
+      // Note: For production, a Firebase Extension or Cloud Function webhook is safer!
+      
+      final user = FirebaseAuth.instance.currentUser;
+      if (user != null) {
+        final batch = FirebaseFirestore.instance.batch();
+        final userRef = FirebaseFirestore.instance.collection('users').doc(user.uid);
+        
+        // Extract amount from identifier (e.g. 'point_5000' -> 5000)
+        int amountToAdd = 0;
+        final id = _selectedPackage!.identifier;
+        if (id.startsWith('point_')) {
+          amountToAdd = int.tryParse(id.replaceAll('point_', '')) ?? 0;
+        }
 
+        if (amountToAdd > 0) {
+          batch.update(userRef, {'points': FieldValue.increment(amountToAdd)});
+          
+          final txRef = userRef.collection('transactions').doc();
+          batch.set(txRef, {
+            'id': txRef.id,
+            'amount': amountToAdd,
+            'type': 'charge',
+            'title': '포인트 앱내결제 충전',
+            'createdAt': FieldValue.serverTimestamp(),
+          });
+
+          await batch.commit();
+          
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('결제 성공! ${_currencyFormat.format(_selectedAmount)}P가 충전되었습니다.')),
+              SnackBar(content: Text('결제 성공! $amountToAdd P가 충전되었습니다.')),
             );
-            Navigator.pop(context); // 충전 화면 닫고 마이페이지로 복귀
+            Navigator.pop(context);
           }
-        } catch (e) {
+        } else if (id == 'ticket_1') {
+          // Add ticket to user inventory (example field)
+          batch.update(userRef, {'resurrectionTickets': FieldValue.increment(1)});
+          await batch.commit();
+          
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('포인트 업데이트 실패: $e')),
+              const SnackBar(content: Text('부활권 구매 성공!')),
             );
+            Navigator.pop(context);
           }
         }
-      } else {
-        // 결제 실패 또는 취소
-        final errorMsg = result['error_msg'] ?? '결제가 취소되었습니다.';
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(errorMsg)),
-          );
-        }
+      }
+    } catch (e) {
+      print('Purchase error: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('결제를 취소했거나 오류가 발생했습니다.')),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isProcessing = false;
+        });
       }
     }
   }
@@ -91,73 +155,96 @@ class _RechargeScreenState extends ConsumerState<RechargeScreen> {
       backgroundColor: const Color(0xFF0D0D1A),
       appBar: AppBar(
         backgroundColor: const Color(0xFF171721),
-        title: const Text('포인트 충전', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
+        title: const Text('포인트 충전소', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
         elevation: 0,
         iconTheme: const IconThemeData(color: Colors.white),
       ),
       body: SafeArea(
-        child: Padding(
+        child: _isLoading 
+        ? const Center(child: CircularProgressIndicator(color: Color(0xFFE5D5B5)))
+        : Padding(
           padding: const EdgeInsets.all(24.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Text(
-                '충전하실 금액을\n선택해 주세요.',
-                style: TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                  height: 1.3,
-                ),
+                '충전하실 패키지를\n선택해 주세요',
+                style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Colors.white, height: 1.3),
               ),
               const SizedBox(height: 32),
               
-              // 충전 금액 선택 그리드
-              Expanded(
-                child: GridView.builder(
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    childAspectRatio: 2.5,
-                    crossAxisSpacing: 16,
-                    mainAxisSpacing: 16,
+              if (_pointPackages.isEmpty)
+                const Expanded(
+                  child: Center(
+                    child: Text('상점 상품을 불러올 수 없습니다.', style: TextStyle(color: Colors.redAccent)),
                   ),
-                  itemCount: _chargeOptions.length,
-                  itemBuilder: (context, index) {
-                    final amount = _chargeOptions[index];
-                    final isSelected = _selectedAmount == amount;
-                    
-                    return GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          _selectedAmount = amount;
-                        });
-                      },
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: isSelected ? const Color(0xFFE5D5B5).withOpacity(0.15) : const Color(0xFF1E1E2C),
-                          border: Border.all(
-                            color: isSelected ? const Color(0xFFE5D5B5) : Colors.white12,
-                            width: 2,
-                          ),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Center(
-                          child: Text(
-                            '₩ \${_currencyFormat.format(amount)}',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: isSelected ? const Color(0xFFE5D5B5) : Colors.white70,
+                )
+              else
+                Expanded(
+                  child: GridView.builder(
+                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      childAspectRatio: 1.2,
+                      crossAxisSpacing: 16,
+                      mainAxisSpacing: 16,
+                    ),
+                    itemCount: _pointPackages.length + (_resurrectionTicket != null ? 1 : 0),
+                    itemBuilder: (context, index) {
+                      
+                      final bool isTicket = index == _pointPackages.length;
+                      final package = isTicket ? _resurrectionTicket! : _pointPackages[index];
+                      final isSelected = _selectedPackage?.identifier == package.identifier;
+                      
+                      return GestureDetector(
+                        onTap: () {
+                          setState(() {
+                            _selectedPackage = package;
+                          });
+                        },
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: isSelected ? const Color(0xFFE5D5B5).withOpacity(0.15) : const Color(0xFF1E1E2C),
+                            border: Border.all(
+                              color: isSelected ? const Color(0xFFE5D5B5) : Colors.white12,
+                              width: 2,
                             ),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                isTicket ? Icons.healing : Icons.monetization_on, 
+                                color: isTicket ? Colors.redAccent : Colors.amber, 
+                                size: 32
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                package.storeProduct.title,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.bold,
+                                  color: isSelected ? const Color(0xFFE5D5B5) : Colors.white70,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                package.storeProduct.priceString,
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ),
-                    );
-                  },
+                      );
+                    },
+                  ),
                 ),
-              ),
               
-              // 결제 안내 텍스트
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
@@ -171,7 +258,7 @@ class _RechargeScreenState extends ConsumerState<RechargeScreen> {
                     SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        '포인트는 챌린지 참여 시 예치금으로 사용되며, 결제 취소 및 환불 규정은 이용약관을 따릅니다.',
+                        '포인트는 챌린지 참여 시 예치금으로 사용되며, 애플 정책상 결제 취소 및 환불은 App Store를 통해서만 가능합니다.',
                         style: TextStyle(color: Colors.white54, fontSize: 13, height: 1.4),
                       ),
                     ),
@@ -180,22 +267,28 @@ class _RechargeScreenState extends ConsumerState<RechargeScreen> {
               ),
               const SizedBox(height: 24),
 
-              // 하단 결제 버튼
               ElevatedButton(
-                onPressed: _processPayment,
+                onPressed: _isProcessing || _selectedPackage == null ? null : _processPayment,
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 18),
                   backgroundColor: const Color(0xFFE5D5B5),
                   foregroundColor: Colors.black,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   elevation: 0,
                 ),
-                child: Text(
-                  '\${_currencyFormat.format(_selectedAmount)}원 충전하기',
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                ),
+                child: _isProcessing
+                      ? const SizedBox(height: 24, width: 24, child: CircularProgressIndicator(color: Colors.black, strokeWidth: 3))
+                      : Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(Icons.apple, size: 24),
+                            const SizedBox(width: 8),
+                            Text(
+                              _selectedPackage != null ? '${_selectedPackage!.storeProduct.priceString} 결제하기' : '선택해주세요',
+                              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                            ),
+                          ],
+                        ),
               ),
             ],
           ),

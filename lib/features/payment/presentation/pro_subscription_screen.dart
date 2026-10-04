@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:habit_party/core/services/payment_service.dart';
+import 'package:purchases_flutter/purchases_flutter.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 class ProSubscriptionScreen extends ConsumerStatefulWidget {
   const ProSubscriptionScreen({super.key});
@@ -9,44 +13,75 @@ class ProSubscriptionScreen extends ConsumerStatefulWidget {
 }
 
 class _ProSubscriptionScreenState extends ConsumerState<ProSubscriptionScreen> {
-  bool _isYearlySelected = true; // 기본으로 연간 구독 선택
-  bool _isLoading = false;
+  bool _isLoading = true;
+  bool _isProcessing = false;
+  
+  Package? _monthlyPackage;
+  Package? _yearlyPackage;
+  Package? _selectedPackage;
 
-  Future<void> _processAppleIAP() async {
-    setState(() => _isLoading = true);
+  @override
+  void initState() {
+    super.initState();
+    _fetchOfferings();
+  }
+
+  Future<void> _fetchOfferings() async {
+    final paymentService = ref.read(paymentServiceProvider);
     
-    // TODO: 실제 in_app_purchase 패키지 연동 로직
-    // 테스트 환경을 위한 가상 구독 딜레이
-    await Future.delayed(const Duration(seconds: 2));
-    
+    // Login to RevenueCat with Firebase UID
+    final user = FirebaseAuth.instance.currentUser;
+    if (user != null) {
+      await paymentService.login(user.uid);
+    }
+
+    final offerings = await paymentService.getOfferings();
+    if (offerings != null && offerings.current != null) {
+      setState(() {
+        _monthlyPackage = offerings.current!.monthly;
+        _yearlyPackage = offerings.current!.annual;
+        _selectedPackage = _yearlyPackage ?? _monthlyPackage;
+        _isLoading = false;
+      });
+    } else {
+      setState(() {
+        _isLoading = false;
+      });
+    }
+  }
+
+  Future<void> _processPurchase() async {
+    if (_selectedPackage == null) return;
+
+    setState(() {
+      _isProcessing = true;
+    });
+
+    final paymentService = ref.read(paymentServiceProvider);
+    final success = await paymentService.purchasePackage(_selectedPackage!);
+
     if (mounted) {
-      setState(() => _isLoading = false);
-      showDialog(
-        context: context,
-        builder: (context) => AlertDialog(
-          backgroundColor: const Color(0xFF1E1E2C),
-          title: const Row(
-            children: [
-              Icon(Icons.check_circle, color: Color(0xFFE5D5B5)),
-              SizedBox(width: 8),
-              Text('구독 완료', style: TextStyle(color: Colors.white)),
-            ],
-          ),
-          content: const Text(
-            'Habit Party PRO 구독이 완료되었습니다!\n이제 모든 프리미엄 기능을 사용할 수 있습니다.\n\n(실제 앱스토어 심사 후 Apple IAP로 대체됩니다.)',
-            style: TextStyle(color: Colors.white70),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(context); // 팝업 닫기
-                Navigator.pop(context); // 구독 화면 닫기 (마이페이지로 이동)
-              },
-              child: const Text('확인', style: TextStyle(color: Color(0xFFE5D5B5))),
-            ),
-          ],
-        ),
-      );
+      setState(() {
+        _isProcessing = false;
+      });
+      if (success) {
+        // Update user document in Firestore to show PRO status
+        final user = FirebaseAuth.instance.currentUser;
+        if (user != null) {
+          await FirebaseFirestore.instance.collection('users').doc(user.uid).update({
+            'isPro': true,
+          });
+        }
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Habit Party PRO 구독이 완료되었습니다! 🎉')),
+        );
+        Navigator.pop(context);
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('결제를 취소했거나 오류가 발생했습니다.')),
+        );
+      }
     }
   }
 
@@ -60,16 +95,16 @@ class _ProSubscriptionScreenState extends ConsumerState<ProSubscriptionScreen> {
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: const Color(0xFFE5D5B5).withOpacity(0.1),
-              shape: BoxShape.circle,
+              borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(icon, color: const Color(0xFFE5D5B5), size: 28),
+            child: Icon(icon, color: const Color(0xFFE5D5B5), size: 24),
           ),
           const SizedBox(width: 16),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+                Text(title, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 4),
                 Text(description, style: const TextStyle(color: Colors.white54, fontSize: 14, height: 1.4)),
               ],
@@ -82,12 +117,23 @@ class _ProSubscriptionScreenState extends ConsumerState<ProSubscriptionScreen> {
 
   Widget _buildPlanCard({
     required bool isSelected,
-    required String title,
-    required String price,
-    required String description,
+    required Package package,
     String? badgeText,
     required VoidCallback onTap,
   }) {
+    final product = package.storeProduct;
+    final title = package.packageType == PackageType.annual ? '연간 구독 (추천)' : '월간 구독';
+    final price = product.priceString;
+    
+    // Calculate monthly equivalent for annual
+    String description = '';
+    if (package.packageType == PackageType.annual) {
+      final monthlyEquivalent = product.price / 12;
+      description = '월 ₩${monthlyEquivalent.toStringAsFixed(0)} 상당';
+    } else {
+      description = '언제든 취소 가능';
+    }
+
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -155,14 +201,15 @@ class _ProSubscriptionScreenState extends ConsumerState<ProSubscriptionScreen> {
         iconTheme: const IconThemeData(color: Colors.white),
       ),
       body: SafeArea(
-        child: SingleChildScrollView(
+        child: _isLoading 
+        ? const Center(child: CircularProgressIndicator(color: Color(0xFFE5D5B5)))
+        : SingleChildScrollView(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const SizedBox(height: 16),
-                // 헤더 영역
                 Center(
                   child: Column(
                     children: [
@@ -174,7 +221,7 @@ class _ProSubscriptionScreenState extends ConsumerState<ProSubscriptionScreen> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        '최고의 습관 형성 경험을 누려보세요',
+                        '최고의 목표 달성 경험을 누려보세요!',
                         style: TextStyle(fontSize: 16, color: Colors.white.withOpacity(0.7)),
                       ),
                     ],
@@ -182,80 +229,55 @@ class _ProSubscriptionScreenState extends ConsumerState<ProSubscriptionScreen> {
                 ),
                 const SizedBox(height: 48),
 
-                // 혜택 리스트
-                _buildBenefitItem(
-                  Icons.block,
-                  '광고 완벽 제거',
-                  '앱 내 모든 광고가 사라지며, 더욱 쾌적하게 챌린지에 집중할 수 있습니다.',
-                ),
-                _buildBenefitItem(
-                  Icons.all_inclusive,
-                  '무제한 챌린지 참여',
-                  '동시 참여 가능한 챌린지 개수 제한이 해제됩니다.',
-                ),
-                _buildBenefitItem(
-                  Icons.auto_awesome,
-                  'AI 맞춤형 습관 분석',
-                  '내 습관 데이터를 바탕으로 주간 AI 리포트와 피드백을 제공합니다.',
-                ),
-                _buildBenefitItem(
-                  Icons.star,
-                  'PRO 전용 프로필 뱃지',
-                  '내 프로필과 챌린지 랭킹에 골드 PRO 뱃지가 표시됩니다.',
-                ),
+                _buildBenefitItem(Icons.block, '광고 완벽 제거', '모든 광고가 사라지며 더욱 쾌적하게 챌린지에 집중합니다.'),
+                _buildBenefitItem(Icons.all_inclusive, '무제한 챌린지 참여', '동시 참여 가능한 챌린지 개수 제한이 해제됩니다.'),
+                _buildBenefitItem(Icons.auto_awesome, 'AI 맞춤형 습관 분석', '습관 데이터를 바탕으로 주간 AI 리포트와 피드백을 제공합니다.'),
+                _buildBenefitItem(Icons.star, 'PRO 전용 프로필 배지', '프로필과 챌린지 랭킹에 골드 PRO 배지가 표시됩니다.'),
                 const SizedBox(height: 32),
 
-                // 요금제 선택
-                const Text(
-                  '요금제 선택',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
-                ),
+                const Text('요금제 선택', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
                 const SizedBox(height: 16),
                 
-                _buildPlanCard(
-                  isSelected: _isYearlySelected,
-                  title: '연간 구독 (추천)',
-                  description: '월 ₩4,083 상당',
-                  price: '₩49,000 / 년',
-                  badgeText: '30% 할인',
-                  onTap: () => setState(() => _isYearlySelected = true),
-                ),
-                const SizedBox(height: 16),
-                _buildPlanCard(
-                  isSelected: !_isYearlySelected,
-                  title: '월간 구독',
-                  description: '언제든 취소 가능',
-                  price: '₩5,900 / 월',
-                  onTap: () => setState(() => _isYearlySelected = false),
-                ),
+                if (_yearlyPackage != null)
+                  _buildPlanCard(
+                    isSelected: _selectedPackage?.identifier == _yearlyPackage!.identifier,
+                    package: _yearlyPackage!,
+                    badgeText: '2개월 무료',
+                    onTap: () => setState(() => _selectedPackage = _yearlyPackage),
+                  ),
+                if (_yearlyPackage != null && _monthlyPackage != null)
+                  const SizedBox(height: 16),
+                if (_monthlyPackage != null)
+                  _buildPlanCard(
+                    isSelected: _selectedPackage?.identifier == _monthlyPackage!.identifier,
+                    package: _monthlyPackage!,
+                    onTap: () => setState(() => _selectedPackage = _monthlyPackage),
+                  ),
+                  
+                if (_yearlyPackage == null && _monthlyPackage == null)
+                  const Padding(
+                    padding: EdgeInsets.all(16.0),
+                    child: Text('결제 상품을 불러올 수 없습니다.', style: TextStyle(color: Colors.redAccent)),
+                  ),
+                  
                 const SizedBox(height: 48),
 
-                // 하단 결제 버튼
                 ElevatedButton(
-                  onPressed: _isLoading ? null : _processAppleIAP,
+                  onPressed: _isProcessing || _selectedPackage == null ? null : _processPurchase,
                   style: ElevatedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 18),
                     backgroundColor: const Color(0xFFE5D5B5),
                     foregroundColor: Colors.black,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   ),
-                  child: _isLoading
-                      ? const SizedBox(
-                          height: 24,
-                          width: 24,
-                          child: CircularProgressIndicator(color: Colors.black, strokeWidth: 3),
-                        )
+                  child: _isProcessing
+                      ? const SizedBox(height: 24, width: 24, child: CircularProgressIndicator(color: Colors.black, strokeWidth: 3))
                       : Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: const [
                             Icon(Icons.apple, size: 24),
                             SizedBox(width: 8),
-                            Text(
-                              'Apple로 구독하기',
-                              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                            ),
+                            Text('Apple로 구독하기', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                           ],
                         ),
                 ),
