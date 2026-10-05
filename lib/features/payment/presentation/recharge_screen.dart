@@ -82,7 +82,7 @@ class _RechargeScreenState extends ConsumerState<RechargeScreen> {
     });
 
     try {
-      final customerInfo = await Purchases.purchasePackage(_selectedPackage!);
+      final purchaseResult = await Purchases.purchasePackage(_selectedPackage!);
       
       // If purchase succeeds, RevenueCat handles the receipt.
       // We manually add points in Firestore as it's a consumable.

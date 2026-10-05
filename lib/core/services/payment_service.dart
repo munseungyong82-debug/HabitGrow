@@ -66,8 +66,8 @@ class PaymentService {
   Future<bool> purchasePackage(Package package) async {
     if (!_isConfigured) await init();
     try {
-      final customerInfo = await Purchases.purchasePackage(package);
-      return _checkIsPro(customerInfo);
+      final purchaseResult = await Purchases.purchasePackage(package);
+      return _checkIsPro(purchaseResult.customerInfo);
     } catch (e) {
       print('Purchase failed: $e');
       return false;
