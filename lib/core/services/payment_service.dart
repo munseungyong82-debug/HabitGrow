@@ -8,17 +8,23 @@ final paymentServiceProvider = Provider<PaymentService>((ref) {
 });
 
 class PaymentService {
-  // Replace with your RevenueCat Apple API Key
+  // Replace with your RevenueCat API Keys
   static const _appleApiKey = 'appl_XxLapGfJIeiJocDACwiOoKEfeco';
+  static const _googleApiKey = 'goog_kPegJVolieJwvNFJObUvjSUhSWi';
   
   bool _isConfigured = false;
 
   Future<void> init() async {
     if (_isConfigured) return;
 
+    await Purchases.setLogLevel(LogLevel.debug);
+
     if (Platform.isIOS || Platform.isMacOS) {
-      await Purchases.setLogLevel(LogLevel.debug);
       await Purchases.configure(PurchasesConfiguration(_appleApiKey)
+        ..appUserID = FirebaseAuth.instance.currentUser?.uid);
+      _isConfigured = true;
+    } else if (Platform.isAndroid) {
+      await Purchases.configure(PurchasesConfiguration(_googleApiKey)
         ..appUserID = FirebaseAuth.instance.currentUser?.uid);
       _isConfigured = true;
     }
