@@ -35,7 +35,11 @@ void main() async {
   }
 
   // 더미 데이터 자동 추가 (앱을 처음 실행할 때 빈 화면 방지)
-  await seedChallenges();
+  try {
+    await seedChallenges();
+  } catch (e) {
+    print('시드 데이터 생성 오류 (무시 가능): $e');
+  }
 
   runApp(const ProviderScope(child: HabitPartyApp()));
 }
