@@ -18,6 +18,14 @@ void main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
+  // 1. 앱 화면을 0.1초 만에 즉시 띄워서 아이콘 멈춤(스플래시 프리징) 방지
+  runApp(const ProviderScope(child: HabitPartyApp()));
+
+  // 2. 부가 작업(FCM 토큰, 시드 데이터)은 백그라운드에서 비동기로 실행
+  _initBackgroundTasks();
+}
+
+void _initBackgroundTasks() async {
   try {
     FirebaseMessaging messaging = FirebaseMessaging.instance;
     NotificationSettings settings = await messaging.requestPermission(
@@ -27,21 +35,17 @@ void main() async {
     );
     print('User granted permission: ${settings.authorizationStatus}');
     
-    // Web의 경우 VAPID 키가 필요하지만 일단 권한 요청만 수행
-    final token = await messaging.getToken();
+    final token = await messaging.getToken().timeout(const Duration(seconds: 5));
     print('FCM Token: $token');
   } catch (e) {
     print('FCM 초기화 오류: $e');
   }
 
-  // 더미 데이터 자동 추가 (앱을 처음 실행할 때 빈 화면 방지)
   try {
-    await seedChallenges();
+    await seedChallenges().timeout(const Duration(seconds: 5));
   } catch (e) {
     print('시드 데이터 생성 오류 (무시 가능): $e');
   }
-
-  runApp(const ProviderScope(child: HabitPartyApp()));
 }
 
 // 파이어베이스의 로그인 상태를 실시간으로 감시하는 Provider
