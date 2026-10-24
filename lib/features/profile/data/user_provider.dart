@@ -1,5 +1,4 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_party/core/models/user_model.dart';
 import 'package:habit_party/main.dart'; // authStateProvider를 가져오기 위함
