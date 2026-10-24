@@ -5,7 +5,9 @@ import 'package:habit_party/core/presentation/locale_provider.dart';
 import 'package:habit_party/core/presentation/terms_screen.dart';
 import 'package:habit_party/core/constants/terms_constants.dart';
 import 'package:habit_party/core/presentation/theme_provider.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:habit_party/features/auth/data/auth_repository.dart';
+import 'package:habit_party/features/auth/presentation/login_screen.dart';
 import 'package:habit_party/features/profile/presentation/edit_profile_screen.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
@@ -37,6 +39,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             onPressed: () async {
               Navigator.pop(ctx);
               await ref.read(authRepositoryProvider).signOut();
+              if (mounted) {
+                Navigator.pushAndRemoveUntil(
+                  context,
+                  MaterialPageRoute(builder: (context) => const LoginScreen()),
+                  (route) => false,
+                );
+              }
             },
             child: const Text('로그아웃', style: TextStyle(color: Color(0xFFE5D5B5))),
           ),
@@ -64,6 +73,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               Navigator.pop(ctx);
               try {
                 await ref.read(authRepositoryProvider).deleteAccount();
+                if (mounted) {
+                  Navigator.pushAndRemoveUntil(
+                    context,
+                    MaterialPageRoute(builder: (context) => const LoginScreen()),
+                    (route) => false,
+                  );
+                }
               } catch (e) {
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
@@ -187,16 +203,32 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           Divider(color: isDark ? Colors.white12 : Colors.black12, height: 32),
 
           _buildSectionTitle(l10n.settingsSectionAccount),
-          _buildListTile(
-            title: l10n.editProfile, 
-            icon: Icons.person_outline, 
-            isDark: isDark,
-            onTap: () {
-              Navigator.push(context, MaterialPageRoute(builder: (context) => const EditProfileScreen()));
-            }
-          ),
-          _buildListTile(title: l10n.logout, icon: Icons.logout, isDark: isDark, onTap: _handleLogout),
-          _buildListTile(title: l10n.settingsDeleteAccount, icon: Icons.person_remove, isDestructive: true, isDark: isDark, onTap: _handleDeleteAccount),
+          if (FirebaseAuth.instance.currentUser != null) ...[
+            _buildListTile(
+              title: l10n.editProfile, 
+              icon: Icons.person_outline, 
+              isDark: isDark,
+              onTap: () {
+                Navigator.push(context, MaterialPageRoute(builder: (context) => const EditProfileScreen()));
+              }
+            ),
+            _buildListTile(title: l10n.logout, icon: Icons.logout, isDark: isDark, onTap: _handleLogout),
+            _buildListTile(title: l10n.settingsDeleteAccount, icon: Icons.person_remove, isDestructive: true, isDark: isDark, onTap: _handleDeleteAccount),
+          ] else ...[
+            ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
+              leading: const Icon(Icons.login, color: Color(0xFFE5D5B5)),
+              title: const Text('로그인 / 회원가입', style: TextStyle(color: Color(0xFFE5D5B5), fontWeight: FontWeight.bold, fontSize: 16)),
+              subtitle: Text('계정으로 로그인하여 데이터를 안전하게 동기화하세요.', style: TextStyle(color: isDark ? Colors.white54 : Colors.black54, fontSize: 12)),
+              trailing: const Icon(Icons.chevron_right, color: Color(0xFFE5D5B5)),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const LoginScreen()),
+                );
+              },
+            ),
+          ],
           Divider(color: isDark ? Colors.white12 : Colors.black12, height: 32),
 
           _buildSectionTitle(l10n.appInfo),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:habit_party/features/challenge/data/challenge_repository.dart';
+import 'package:habit_party/features/auth/presentation/login_screen.dart';
 
 class ChallengeDetailScreen extends ConsumerStatefulWidget {
   final String challengeId;
@@ -26,8 +27,38 @@ class _ChallengeDetailScreenState extends ConsumerState<ChallengeDetailScreen> {
     final user = FirebaseAuth.instance.currentUser;
     
     if (user == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('로그인이 필요한 기능입니다.')),
+      showDialog(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          backgroundColor: const Color(0xFF171721),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          title: const Text('로그인 필요', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+          content: const Text(
+            '챌린지에 참가하려면 로그인이 필요합니다.\n로그인 화면으로 이동하시겠습니까?',
+            style: TextStyle(color: Colors.white70),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('취소', style: TextStyle(color: Colors.white38)),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pop(ctx);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const LoginScreen()),
+                );
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFE5D5B5),
+                foregroundColor: Colors.black,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              ),
+              child: const Text('로그인하러 가기', style: TextStyle(fontWeight: FontWeight.bold)),
+            ),
+          ],
+        ),
       );
       return;
     }
