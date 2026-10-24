@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_party/features/auth/data/auth_repository.dart';
 import 'package:habit_party/features/auth/presentation/email_login_screen.dart';
+import 'package:habit_party/features/challenge/presentation/main_screen.dart';
 import 'package:habit_party/core/presentation/terms_screen.dart';
 import 'package:habit_party/core/constants/terms_constants.dart';
 import 'package:habit_party/l10n/app_localizations.dart';
@@ -25,13 +26,27 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
     try {
       final credential = await ref.read(authRepositoryProvider).signInWithGoogle();
-      if (credential == null && mounted) {
+      if (credential == null) {
         // 사용자가 구글 로그인 창을 닫았거나 취소한 경우
+        if (mounted) {
+          setState(() {
+            _isLoading = false;
+          });
+        }
+        return;
+      }
+
+      // 로그인 성공 시 메인 화면으로 즉시 이동
+      if (mounted) {
         setState(() {
           _isLoading = false;
         });
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (context) => const MainScreen()),
+          (route) => false,
+        );
       }
-      // 로그인 성공 시 authStateProvider가 감지하여 자동으로 홈 화면으로 이동합니다.
     } catch (e) {
       if (mounted) {
         setState(() {
@@ -41,6 +56,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           SnackBar(
             content: Text('구글 로그인 실패: $e'),
             backgroundColor: Colors.redAccent,
+            duration: const Duration(seconds: 4),
           ),
         );
       }
