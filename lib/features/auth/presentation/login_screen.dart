@@ -1,14 +1,51 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:habit_party/features/auth/data/auth_repository.dart';
 import 'package:habit_party/features/auth/presentation/email_login_screen.dart';
 import 'package:habit_party/core/presentation/terms_screen.dart';
 import 'package:habit_party/core/constants/terms_constants.dart';
 import 'package:habit_party/l10n/app_localizations.dart';
 import 'package:habit_party/core/presentation/locale_provider.dart';
 
-class LoginScreen extends ConsumerWidget {
+class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
+
+  @override
+  ConsumerState<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends ConsumerState<LoginScreen> {
+  bool _isLoading = false;
+
+  Future<void> _handleGoogleSignIn() async {
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+      final credential = await ref.read(authRepositoryProvider).signInWithGoogle();
+      if (credential == null && mounted) {
+        // 사용자가 구글 로그인 창을 닫았거나 취소한 경우
+        setState(() {
+          _isLoading = false;
+        });
+      }
+      // 로그인 성공 시 authStateProvider가 변화를 감지하여 자동으로 MainScreen으로 전환됩니다.
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('구글 로그인 실패: $e'),
+            backgroundColor: Colors.redAccent,
+          ),
+        );
+      }
+    }
+  }
 
   void _showLanguageSelector(BuildContext context, WidgetRef ref) {
     final locales = [
@@ -58,8 +95,9 @@ class LoginScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final isIOS = Theme.of(context).platform == TargetPlatform.iOS;
     
     return Scaffold(
       backgroundColor: const Color(0xFF0D0D1A),
@@ -98,45 +136,43 @@ class LoginScreen extends ConsumerWidget {
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(24),
                       child: Image.asset(
-                        'assets/images/logo.jpg',
-                        width: 120,
-                        height: 120,
-                        fit: BoxFit.cover,
+                        'assets/icon/app_icon.jpg',
+                        width: 90,
+                        height: 90,
                       ),
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 16),
                   
-                  Align(
-                    alignment: Alignment.center,
-                    child: OutlinedButton.icon(
+                  // 언어 변경 버튼
+                  Center(
+                    child: TextButton.icon(
                       onPressed: () => _showLanguageSelector(context, ref),
-                      icon: const Icon(Icons.language, size: 20),
-                      label: Text('${l10n.languageSetting} : ${l10n.languageCode}', style: const TextStyle(fontWeight: FontWeight.bold)),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFFE5D5B5),
-                        side: const BorderSide(color: Color(0xFFE5D5B5)),
-                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(24),
-                        ),
+                      icon: const Icon(Icons.language, color: Colors.white70, size: 18),
+                      label: Text(
+                        l10n.localeName.toUpperCase(),
+                        style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.bold),
+                      ),
+                      style: TextButton.styleFrom(
+                        backgroundColor: Colors.white.withOpacity(0.1),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                       ),
                     ),
                   ),
-                  
-                  const SizedBox(height: 24),
-                  
+                  const SizedBox(height: 16),
+
                   Text(
-                    l10n.loginGreeting,
+                    l10n.appTitle,
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                       color: Colors.white,
-                      fontSize: 28,
+                      fontSize: 32,
                       fontWeight: FontWeight.bold,
-                      height: 1.3,
+                      letterSpacing: -0.5,
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 8),
                   Text(
                     l10n.loginSubGreeting,
                     textAlign: TextAlign.center,
@@ -147,50 +183,78 @@ class LoginScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 48),
                   
-                  ElevatedButton.icon(
-                    onPressed: () {
-                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Apple 로그인 기능은 추후 지원됩니다.')));
-                    },
-                    icon: const Icon(Icons.apple, size: 24),
-                    label: Text(l10n.loginApple, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.black,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        side: const BorderSide(color: Colors.white38),
+                  // iOS에서만 Apple 로그인 표시
+                  if (isIOS) ...[
+                    ElevatedButton.icon(
+                      onPressed: _isLoading
+                          ? null
+                          : () {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text('Apple 로그인 기능은 준비 중입니다.')),
+                              );
+                            },
+                      icon: const Icon(Icons.apple, size: 24),
+                      label: Text(l10n.loginApple, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.black,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          side: const BorderSide(color: Colors.white38),
+                        ),
+                        elevation: 0,
                       ),
-                      elevation: 0,
                     ),
-                  ),
-                  const SizedBox(height: 12),
+                    const SizedBox(height: 12),
+                  ],
 
-                  ElevatedButton.icon(
-                    onPressed: () {
-                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Google 로그인 기능은 추후 지원됩니다.')));
-                    },
-                    icon: const Icon(Icons.g_mobiledata, size: 32),
-                    label: Text(l10n.loginGoogle, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                  // Google 로그인
+                  ElevatedButton(
+                    onPressed: _isLoading ? null : _handleGoogleSignIn,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.white,
                       foregroundColor: Colors.black87,
+                      disabledBackgroundColor: Colors.white70,
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
                       elevation: 0,
                     ),
+                    child: _isLoading
+                        ? const SizedBox(
+                            height: 24,
+                            width: 24,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.5,
+                              color: Colors.black87,
+                            ),
+                          )
+                        : Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Icon(Icons.g_mobiledata, size: 32),
+                              const SizedBox(width: 4),
+                              Text(
+                                l10n.loginGoogle,
+                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                              ),
+                            ],
+                          ),
                   ),
                   const SizedBox(height: 12),
 
+                  // 이메일 로그인
                   ElevatedButton.icon(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (context) => const EmailLoginScreen()),
-                      );
-                    },
+                    onPressed: _isLoading
+                        ? null
+                        : () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(builder: (context) => const EmailLoginScreen()),
+                            );
+                          },
                     icon: const Icon(Icons.mail_outline, size: 22),
                     label: Text(l10n.loginEmail, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                     style: ElevatedButton.styleFrom(

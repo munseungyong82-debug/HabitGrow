@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 // 파이어베이스 Auth 인스턴스를 제공하는 Provider
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
@@ -31,6 +32,27 @@ class AuthRepository {
           'exp': 0,
           'points': 5000, // 가입 축하 지원금 5,000P
           'createdAt': FieldValue.serverTimestamp(),
+        });
+
+        // 신규 유저에게 기본 습관 챌린지 2개 자동 등록
+        final userChalRef = _firestore.collection('users').doc(credential.user!.uid).collection('user_challenges');
+        await userChalRef.doc('seed_chal_1').set({
+          'challengeId': 'seed_chal_1',
+          'title': '매일 아침 6시 기상',
+          'category': '미라클모닝',
+          'iconCodePoint': 0xe6e8,
+          'stakedPoints': 10000,
+          'isCompletedToday': false,
+          'joinedAt': FieldValue.serverTimestamp(),
+        });
+        await userChalRef.doc('seed_chal_2').set({
+          'challengeId': 'seed_chal_2',
+          'title': '하루 물 2리터 마시기',
+          'category': '건강',
+          'iconCodePoint': 0xe6a5,
+          'stakedPoints': 5000,
+          'isCompletedToday': true,
+          'joinedAt': FieldValue.serverTimestamp(),
         });
       }
       
@@ -70,8 +92,79 @@ class AuthRepository {
     }
   }
 
+  // 구글 소셜 로그인
+  Future<UserCredential?> signInWithGoogle() async {
+    try {
+      final GoogleSignIn googleSignIn = GoogleSignIn();
+      final GoogleSignInAccount? googleUser = await googleSignIn.signIn();
+      
+      // 사용자가 구글 로그인 창을 닫았거나 취소한 경우
+      if (googleUser == null) {
+        return null;
+      }
+
+      final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
+      final AuthCredential credential = GoogleAuthProvider.credential(
+        accessToken: googleAuth.accessToken,
+        idToken: googleAuth.idToken,
+      );
+
+      final userCredential = await _auth.signInWithCredential(credential);
+
+      // Firestore 유저 문서 확인 및 자동 생성
+      if (userCredential.user != null) {
+        final uid = userCredential.user!.uid;
+        final doc = await _firestore.collection('users').doc(uid).get();
+        if (!doc.exists) {
+          final email = userCredential.user!.email ?? '';
+          final displayName = userCredential.user!.displayName;
+          final defaultNickname = (displayName != null && displayName.trim().isNotEmpty)
+              ? displayName.trim()
+              : (email.isNotEmpty ? email.split('@')[0] : '챌린저');
+
+          await _firestore.collection('users').doc(uid).set({
+            'id': uid,
+            'email': email,
+            'nickname': defaultNickname,
+            'exp': 0,
+            'points': 5000,
+            'createdAt': FieldValue.serverTimestamp(),
+          });
+
+          // 신규 유저에게 기본 습관 챌린지 2개 자동 등록
+          final userChalRef = _firestore.collection('users').doc(uid).collection('user_challenges');
+          await userChalRef.doc('seed_chal_1').set({
+            'challengeId': 'seed_chal_1',
+            'title': '매일 아침 6시 기상',
+            'category': '미라클모닝',
+            'iconCodePoint': 0xe6e8,
+            'stakedPoints': 10000,
+            'isCompletedToday': false,
+            'joinedAt': FieldValue.serverTimestamp(),
+          });
+          await userChalRef.doc('seed_chal_2').set({
+            'challengeId': 'seed_chal_2',
+            'title': '하루 물 2리터 마시기',
+            'category': '건강',
+            'iconCodePoint': 0xe6a5,
+            'stakedPoints': 5000,
+            'isCompletedToday': true,
+            'joinedAt': FieldValue.serverTimestamp(),
+          });
+        }
+      }
+
+      return userCredential;
+    } catch (e) {
+      rethrow;
+    }
+  }
+
   // 로그아웃
   Future<void> signOut() async {
+    try {
+      await GoogleSignIn().signOut();
+    } catch (_) {}
     await _auth.signOut();
   }
 

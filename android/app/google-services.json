@@ -14,6 +14,22 @@
       },
       "oauth_client": [
         {
+          "client_id": "40341509771-eef8evksfg5199d9vnr4kifgs4e6o2bg.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.jimsolutiontoitnow.habitparty",
+            "certificate_hash": "ecec4d093345b07289bc10ee575e225b2dc5f919"
+          }
+        },
+        {
+          "client_id": "40341509771-ehe795f3jdvlshravsb1qv3blipocq0b.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.jimsolutiontoitnow.habitparty",
+            "certificate_hash": "60aac8d85b8ced852a31a64ee1b29cb4265af366"
+          }
+        },
+        {
           "client_id": "40341509771-caaj6lmvt00n7f66251hjqscldg2866r.apps.googleusercontent.com",
           "client_type": 3
         }
