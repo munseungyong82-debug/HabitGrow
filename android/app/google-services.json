@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "40341509771-7rd9dd9n86prfmjsksj1etv17ifuevmd.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.jimsolutiontoitnow.habitparty",
+            "certificate_hash": "09570941363d00b0ecfe11a52b88a1400c7ab244"
+          }
+        },
+        {
           "client_id": "40341509771-eef8evksfg5199d9vnr4kifgs4e6o2bg.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
