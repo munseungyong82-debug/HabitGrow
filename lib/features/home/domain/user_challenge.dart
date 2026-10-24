@@ -20,15 +20,19 @@ class UserChallenge {
   });
 
   factory UserChallenge.fromFirestore(DocumentSnapshot doc) {
-    final data = doc.data() as Map<String, dynamic>;
+    final data = (doc.data() as Map<String, dynamic>?) ?? {};
     return UserChallenge(
       id: doc.id,
-      challengeId: data['challengeId'] ?? '',
-      title: data['title'] ?? '알 수 없는 챌린지',
-      category: data['category'] ?? '미분류',
-      iconCodePoint: data['iconCodePoint'] ?? 0xe6e8,
-      stakedPoints: data['stakedPoints'] ?? 0,
-      isCompletedToday: data['isCompletedToday'] ?? false,
+      challengeId: data['challengeId']?.toString() ?? '',
+      title: data['title']?.toString() ?? '알 수 없는 챌린지',
+      category: data['category']?.toString() ?? '미분류',
+      iconCodePoint: data['iconCodePoint'] is int
+          ? data['iconCodePoint'] as int
+          : int.tryParse(data['iconCodePoint']?.toString() ?? '') ?? 0xe6e8,
+      stakedPoints: data['stakedPoints'] is int
+          ? data['stakedPoints'] as int
+          : int.tryParse(data['stakedPoints']?.toString() ?? '') ?? 0,
+      isCompletedToday: data['isCompletedToday'] == true,
     );
   }
 }

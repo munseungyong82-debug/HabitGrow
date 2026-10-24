@@ -22,6 +22,24 @@ final currentUserStreamProvider = StreamProvider<UserModel?>((ref) {
     if (snapshot.exists && snapshot.data() != null) {
       return UserModel.fromJson(snapshot.data()!);
     }
-    return null;
+    
+    // 문서가 아직 생성되지 않은 경우 자동 복구 생성
+    final defaultNickname = authUser.email?.split('@')[0] ?? '챌린저';
+    FirebaseFirestore.instance.collection('users').doc(authUser.uid).set({
+      'id': authUser.uid,
+      'email': authUser.email ?? '',
+      'nickname': defaultNickname,
+      'exp': 0,
+      'points': 5000,
+      'createdAt': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
+
+    return UserModel(
+      id: authUser.uid,
+      email: authUser.email ?? '',
+      nickname: defaultNickname,
+      exp: 0,
+      points: 5000,
+    );
   });
 });
