@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:habit_party/features/auth/data/auth_repository.dart';
 import 'package:habit_party/features/challenge/presentation/main_screen.dart';
+import 'package:habit_party/core/presentation/main_tab_provider.dart';
 import 'package:habit_party/l10n/app_localizations.dart';
 
 class EmailLoginScreen extends ConsumerStatefulWidget {
@@ -83,11 +84,16 @@ class _EmailLoginScreenState extends ConsumerState<EmailLoginScreen> {
       }
 
       if (mounted) {
-        Navigator.pushAndRemoveUntil(
-          context,
-          MaterialPageRoute(builder: (context) => const MainScreen()),
-          (route) => false,
-        );
+        ref.read(mainTabIndexProvider.notifier).setTab(1);
+        if (Navigator.canPop(context)) {
+          Navigator.pop(context);
+        } else {
+          Navigator.pushAndRemoveUntil(
+            context,
+            MaterialPageRoute(builder: (context) => const MainScreen()),
+            (route) => false,
+          );
+        }
       }
     } catch (e) {
       if (mounted) {

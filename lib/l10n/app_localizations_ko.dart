@@ -64,6 +64,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get andText => ' 및 ';
 
   @override
+  String get startTab => '시작';
+
+  @override
   String get homeTab => '홈';
 
   @override

@@ -7,7 +7,7 @@ import 'package:habit_party/core/constants/terms_constants.dart';
 import 'package:habit_party/core/presentation/theme_provider.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:habit_party/features/auth/data/auth_repository.dart';
-import 'package:habit_party/features/auth/presentation/login_screen.dart';
+import 'package:habit_party/core/presentation/main_tab_provider.dart';
 import 'package:habit_party/features/profile/presentation/edit_profile_screen.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
@@ -40,11 +40,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               Navigator.pop(ctx);
               await ref.read(authRepositoryProvider).signOut();
               if (mounted) {
-                Navigator.pushAndRemoveUntil(
-                  context,
-                  MaterialPageRoute(builder: (context) => const LoginScreen()),
-                  (route) => false,
-                );
+                ref.read(mainTabIndexProvider.notifier).setTab(0);
+                Navigator.popUntil(context, (route) => route.isFirst);
               }
             },
             child: const Text('로그아웃', style: TextStyle(color: Color(0xFFE5D5B5))),
@@ -74,11 +71,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               try {
                 await ref.read(authRepositoryProvider).deleteAccount();
                 if (mounted) {
-                  Navigator.pushAndRemoveUntil(
-                    context,
-                    MaterialPageRoute(builder: (context) => const LoginScreen()),
-                    (route) => false,
-                  );
+                  ref.read(mainTabIndexProvider.notifier).setTab(0);
+                  Navigator.popUntil(context, (route) => route.isFirst);
                 }
               } catch (e) {
                 if (mounted) {
@@ -222,10 +216,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               subtitle: Text('계정으로 로그인하여 데이터를 안전하게 동기화하세요.', style: TextStyle(color: isDark ? Colors.white54 : Colors.black54, fontSize: 12)),
               trailing: const Icon(Icons.chevron_right, color: Color(0xFFE5D5B5)),
               onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const LoginScreen()),
-                );
+                ref.read(mainTabIndexProvider.notifier).setTab(0);
+                Navigator.popUntil(context, (route) => route.isFirst);
               },
             ),
           ],

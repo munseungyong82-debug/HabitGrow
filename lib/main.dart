@@ -6,7 +6,6 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:habit_party/l10n/app_localizations.dart';
 import 'firebase_options.dart';
-import 'package:habit_party/features/auth/presentation/login_screen.dart';
 import 'package:habit_party/features/challenge/presentation/main_screen.dart';
 import 'package:habit_party/core/presentation/theme_provider.dart';
 import 'package:habit_party/core/presentation/locale_provider.dart';
@@ -62,9 +61,6 @@ class HabitPartyApp extends ConsumerWidget {
     final themeMode = ref.watch(themeModeProvider);
     final locale = ref.watch(localeProvider);
     
-    // 자동 로그인(Auth State) 감지
-    final authState = ref.watch(authStateProvider);
-
     return MaterialApp(
       title: 'Habit Party',
       debugShowCheckedModeBanner: false,
@@ -93,19 +89,7 @@ class HabitPartyApp extends ConsumerWidget {
           elevation: 0,
         ),
       ),
-      home: authState.when(
-        data: (user) {
-          if (user != null) {
-            return const MainScreen(); // 이미 로그인된 기록이 있으면 즉시 홈 화면으로 패스!
-          }
-          return const LoginScreen(); // 로그아웃 상태면 로그인 화면 띄우기
-        },
-        loading: () => const Scaffold(
-          backgroundColor: Color(0xFF0D0D1A),
-          body: Center(child: CircularProgressIndicator(color: Color(0xFFE5D5B5))),
-        ),
-        error: (error, stackTrace) => Scaffold(body: Center(child: Text('Error: $error'))),
-      ),
+      home: const MainScreen(),
     );
   }
 }

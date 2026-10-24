@@ -64,6 +64,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get andText => '和';
 
   @override
+  String get startTab => '开始';
+
+  @override
   String get homeTab => '首页';
 
   @override

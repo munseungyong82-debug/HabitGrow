@@ -64,6 +64,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get andText => ' y ';
 
   @override
+  String get startTab => 'Comenzar';
+
+  @override
   String get homeTab => 'Inicio';
 
   @override

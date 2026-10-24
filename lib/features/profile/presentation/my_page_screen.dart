@@ -9,7 +9,7 @@ import 'package:habit_party/features/payment/presentation/recharge_screen.dart';
 import 'package:habit_party/features/payment/presentation/pro_subscription_screen.dart';
 import 'package:habit_party/features/payment/presentation/point_history_screen.dart';
 import 'package:habit_party/features/payment/presentation/refund_screen.dart';
-import 'package:habit_party/features/auth/presentation/login_screen.dart';
+import 'package:habit_party/core/presentation/main_tab_provider.dart';
 
 class MyPageScreen extends ConsumerWidget {
   const MyPageScreen({super.key});
@@ -88,10 +88,7 @@ class MyPageScreen extends ConsumerWidget {
                                 height: 52,
                                 child: ElevatedButton.icon(
                                   onPressed: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(builder: (context) => const LoginScreen()),
-                                    );
+                                    ref.read(mainTabIndexProvider.notifier).setTab(0);
                                   },
                                   icon: const Icon(Icons.login, size: 20),
                                   label: const Text(

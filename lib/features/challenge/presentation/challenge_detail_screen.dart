@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:habit_party/features/challenge/data/challenge_repository.dart';
-import 'package:habit_party/features/auth/presentation/login_screen.dart';
+import 'package:habit_party/core/presentation/main_tab_provider.dart';
 
 class ChallengeDetailScreen extends ConsumerStatefulWidget {
   final String challengeId;
@@ -45,10 +45,8 @@ class _ChallengeDetailScreenState extends ConsumerState<ChallengeDetailScreen> {
             ElevatedButton(
               onPressed: () {
                 Navigator.pop(ctx);
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const LoginScreen()),
-                );
+                ref.read(mainTabIndexProvider.notifier).setTab(0);
+                Navigator.popUntil(context, (route) => route.isFirst);
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFFE5D5B5),

@@ -212,6 +212,12 @@ abstract class AppLocalizations {
   /// **' 및 '**
   String get andText;
 
+  /// No description provided for @startTab.
+  ///
+  /// In ko, this message translates to:
+  /// **'시작'**
+  String get startTab;
+
   /// No description provided for @homeTab.
   ///
   /// In ko, this message translates to:

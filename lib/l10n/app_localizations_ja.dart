@@ -64,6 +64,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get andText => ' および ';
 
   @override
+  String get startTab => 'スタート';
+
+  @override
   String get homeTab => 'ホーム';
 
   @override
