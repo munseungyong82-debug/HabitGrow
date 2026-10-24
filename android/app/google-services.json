@@ -12,7 +12,12 @@
           "package_name": "com.jimsolutiontoitnow.habitparty"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "40341509771-caaj6lmvt00n7f66251hjqscldg2866r.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyDiSMAaJVI3cg0C-Av1ZJkrjVRAqcvMCAg"
@@ -20,7 +25,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "40341509771-caaj6lmvt00n7f66251hjqscldg2866r.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "40341509771-n2nriuavof77gn07aa18v926nvf0pglk.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.jimsolutiontoitnow.habitparty"
+              }
+            }
+          ]
         }
       }
     }
