@@ -1,7 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:habit_party/features/auth/data/auth_repository.dart';
 import 'package:habit_party/features/auth/presentation/email_login_screen.dart';
 import 'package:habit_party/core/presentation/terms_screen.dart';
@@ -9,6 +8,7 @@ import 'package:habit_party/core/constants/terms_constants.dart';
 import 'package:habit_party/l10n/app_localizations.dart';
 import 'package:habit_party/core/presentation/locale_provider.dart';
 import 'package:habit_party/core/presentation/main_tab_provider.dart';
+import 'package:habit_party/main.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -148,7 +148,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final currentUser = FirebaseAuth.instance.currentUser;
+    final authState = ref.watch(authStateProvider);
+    final currentUser = authState.value;
     final isLoggedIn = currentUser != null;
     
     return Scaffold(

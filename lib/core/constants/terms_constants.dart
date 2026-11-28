@@ -2,7 +2,7 @@ String getTermsOfServiceText(String locale) {
   switch (locale) {
     case 'en':
       return '''Article 1 (Purpose)
-These terms outline the rights, obligations, and responsibilities between the company and users of ToItNow.
+These terms outline the rights, obligations, and responsibilities between the company and users of HabitGrow.
 
 Article 2 (Challenge and Deposit)
 1. Users participate in a challenge by depositing a set amount.
@@ -14,7 +14,7 @@ Article 3 (Prohibited Actions)
 [RED]2. Using AI, manipulated images, or macros will result in immediate disqualification and deposit confiscation.[/RED]''';
     case 'ja':
       return '''第1条 (目的)
-本規約は、ToItNowの会社とユーザー間の権利、義務などを規定します。
+本規約は、HabitGrowの会社とユーザー間の権利、義務などを規定します。
 
 第2条 (チャレンジと保証金)
 1. ユーザーは保証金を預けてチャレンジに参加します。
@@ -26,7 +26,7 @@ Article 3 (Prohibited Actions)
 [RED]2. 他人の写真の盗用、画像の加工、マクロなどの不正行為がAIによって摘発された場合、即座に資格が剥奪され、保証金が没収されます。[/RED]''';
     case 'zh':
       return '''第一条 (目的)
-本条款旨在规定ToItNow公司与用户之间的权利和义务。
+本条款旨在规定HabitGrow公司与用户之间的权利和义务。
 
 第二条 (挑战与押金)
 1. 用户通过支付押金参与挑战。
@@ -38,7 +38,7 @@ Article 3 (Prohibited Actions)
 [RED]2. 盗用他人照片、伪造图片或使用宏等作弊行为若被AI检测出，将立即取消资格并没收押金。[/RED]''';
     case 'es':
       return '''Artículo 1 (Propósito)
-Estos términos describen los derechos y obligaciones entre la empresa y los usuarios de ToItNow.
+Estos términos describen los derechos y obligaciones entre la empresa y los usuarios de HabitGrow.
 
 Artículo 2 (Reto y Depósito)
 1. Los usuarios participan en un reto depositando una cantidad.
@@ -51,7 +51,7 @@ Artículo 3 (Acciones prohibidas)
     case 'ko':
     default:
       return '''제1조 (목적)
-본 약관은 투이나우(ToItNow)가 제공하는 모바일 앱 서비스와 관련하여 회사와 회원 간의 권리, 의무를 규정함을 목적으로 합니다.
+본 약관은 해빗그로우(HabitGrow)가 제공하는 모바일 앱 서비스와 관련하여 회사와 회원 간의 권리, 의무를 규정함을 목적으로 합니다.
 
 제2조 (챌린지 참여 및 예치금)
 1. 회원은 목표(챌린지)에 예치금을 걸고 참여합니다.

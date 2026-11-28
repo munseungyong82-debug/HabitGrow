@@ -218,7 +218,7 @@ class MyPageScreen extends ConsumerWidget {
                                         child: Column(
                                           crossAxisAlignment: CrossAxisAlignment.start,
                                           children: const [
-                                            Text('Habit Party PRO 👑', style: TextStyle(color: Colors.black87, fontSize: 16, fontWeight: FontWeight.bold)),
+                                            Text('HabitGrow PRO 👑', style: TextStyle(color: Colors.black87, fontSize: 16, fontWeight: FontWeight.bold)),
                                             SizedBox(height: 4),
                                             Text('광고 제거 · 무제한 챌린지 · AI 분석', style: TextStyle(color: Colors.black54, fontSize: 12, fontWeight: FontWeight.bold)),
                                           ],

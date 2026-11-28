@@ -89,11 +89,11 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.whitecube.habitparty" "\0"
+            VALUE "CompanyName", "com.jimsolution.habitgrow" "\0"
             VALUE "FileDescription", "habit_party" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "habit_party" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 com.whitecube.habitparty. All rights reserved." "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 com.jimsolution.habitgrow. All rights reserved." "\0"
             VALUE "OriginalFilename", "habit_party.exe" "\0"
             VALUE "ProductName", "habit_party" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"

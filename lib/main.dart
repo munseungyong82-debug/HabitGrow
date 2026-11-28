@@ -62,7 +62,7 @@ class HabitPartyApp extends ConsumerWidget {
     final locale = ref.watch(localeProvider);
     
     return MaterialApp(
-      title: 'Habit Party',
+      title: 'HabitGrow',
       debugShowCheckedModeBanner: false,
       themeMode: themeMode,
       locale: locale,

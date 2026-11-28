@@ -10,7 +10,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'ToItNow';
+  String get appTitle => 'HabitGrow';
 
   @override
   String get languageCode => 'English';
@@ -43,7 +43,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginGreeting => 'Welcome!';
 
   @override
-  String get loginSubGreeting => 'Build habits and get rewards';
+  String get loginSubGreeting => 'Plant habits, harvest growth';
 
   @override
   String get loginApple => 'Continue with Apple';

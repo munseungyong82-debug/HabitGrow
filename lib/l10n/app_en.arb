@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "ToItNow",
+  "appTitle": "HabitGrow",
   "languageCode": "English",
   "settings": "Settings",
   "languageSetting": "Language",
@@ -11,7 +11,7 @@
   "termsOfService": "Terms of Service",
   "privacyPolicy": "Privacy Policy",
   "loginGreeting": "Welcome!",
-  "loginSubGreeting": "Build habits and get rewards",
+  "loginSubGreeting": "Plant habits, harvest growth",
   "loginApple": "Continue with Apple",
   "loginGoogle": "Continue with Google",
   "loginEmail": "Continue with Email",

@@ -1,4 +1,4 @@
-package com.jimsolutiontoitnow.habit_party
+package com.jimsolution.habitgrow
 
 import io.flutter.embedding.android.FlutterActivity
 

@@ -64,7 +64,7 @@ class DefaultFirebaseOptions {
     messagingSenderId: '40341509771',
     projectId: 'habit-party-toitnow',
     storageBucket: 'habit-party-toitnow.firebasestorage.app',
-    iosBundleId: 'com.jimsolutiontoitnow.habitparty',
+    iosBundleId: 'com.jimsolution.habitgrow',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
@@ -73,7 +73,7 @@ class DefaultFirebaseOptions {
     messagingSenderId: '40341509771',
     projectId: 'habit-party-toitnow',
     storageBucket: 'habit-party-toitnow.firebasestorage.app',
-    iosBundleId: 'com.whitecube.habitparty.habitParty',
+    iosBundleId: 'com.jimsolution.habitgrow',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(

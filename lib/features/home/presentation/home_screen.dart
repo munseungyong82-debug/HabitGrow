@@ -118,7 +118,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   child: Padding(
                     padding: EdgeInsets.symmetric(horizontal: 24.0),
                     child: Text(
-                      '나의 파티 목록',
+                      '나의 습관 목록',
                       style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white),
                     ),
                   ),
@@ -133,7 +133,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       padding: EdgeInsets.all(24.0),
                       child: Center(
                         child: Text(
-                          '아직 참여 중인 파티가 없습니다.\n파티 탭에서 새로운 습관을 찾아보세요!',
+                          '아직 참여 중인 습관이 없습니다.\n새로운 습관의 씨앗을 심어보세요! 🌱',
                           textAlign: TextAlign.center,
                           style: TextStyle(color: Colors.white54, height: 1.5),
                         ),
@@ -217,74 +217,244 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
+  Map<String, dynamic> _getGrowthStage(double rate) {
+    if (rate >= 1.0) {
+      return {
+        'stage': 4,
+        'title': '울창한 숲',
+        'badge': '4단계: 숲 (Forest)',
+        'emoji': '🌲',
+        'sub': '오늘의 습관이 우거진 숲을 이루었어요! 🌲✨',
+        'color': const Color(0xFF4CAF50),
+      };
+    } else if (rate >= 0.7) {
+      return {
+        'stage': 3,
+        'title': '풍성한 나무',
+        'badge': '3단계: 나무 (Tree)',
+        'emoji': '🌳',
+        'sub': '단단하고 푸른 나무로 무럭무럭 자라났어요! 🌳',
+        'color': const Color(0xFF81C784),
+      };
+    } else if (rate >= 0.3) {
+      return {
+        'stage': 2,
+        'title': '초록빛 새싹',
+        'badge': '2단계: 새싹 (Sprout)',
+        'emoji': '🌿',
+        'sub': '초록빛 새싹이 힘차게 돋아났어요! 🌿',
+        'color': const Color(0xFFAED581),
+      };
+    } else {
+      return {
+        'stage': 1,
+        'title': '잠재력의 씨앗',
+        'badge': '1단계: 씨앗 (Seed)',
+        'emoji': '🌱',
+        'sub': '습관의 씨앗에 매일 실천의 물을 주세요! 🌱',
+        'color': const Color(0xFFE5D5B5),
+      };
+    }
+  }
+
   Widget _buildProgressDashboard(double completionRate, int completed, int total) {
+    final stageInfo = _getGrowthStage(completionRate);
+    final currentStage = stageInfo['stage'] as int;
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24.0),
       child: Container(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(22),
         decoration: BoxDecoration(
           gradient: const LinearGradient(
-            colors: [Color(0xFF2A2A3D), Color(0xFF171721)],
+            colors: [Color(0xFF2A2A3D), Color(0xFF161622)],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: (stageInfo['color'] as Color).withOpacity(0.3), width: 1.2),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.3),
-              blurRadius: 10,
-              offset: const Offset(0, 5),
+              color: Colors.black.withOpacity(0.35),
+              blurRadius: 12,
+              offset: const Offset(0, 6),
             )
           ],
         ),
-        child: Row(
+        child: Column(
           children: [
-            // 원형 프로그레스
-            SizedBox(
-              width: 70,
-              height: 70,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  CircularProgressIndicator(
-                    value: completionRate,
-                    strokeWidth: 8,
-                    backgroundColor: Colors.white12,
-                    color: const Color(0xFFE5D5B5),
+            // 상단: 타이틀 & 성장 단계 뱃지
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  children: const [
+                    Icon(Icons.eco, color: Color(0xFFE5D5B5), size: 18),
+                    SizedBox(width: 6),
+                    Text(
+                      '해빗 트리 성장 여정',
+                      style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                    ),
+                  ],
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: (stageInfo['color'] as Color).withOpacity(0.2),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: stageInfo['color'] as Color, width: 1),
                   ),
-                  Center(
-                    child: Text(
-                      '\${(completionRate * 100).toInt()}%',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
-                      ),
+                  child: Text(
+                    stageInfo['badge'] as String,
+                    style: TextStyle(
+                      color: stageInfo['color'] as Color,
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-            const SizedBox(width: 24),
-            // 텍스트 정보
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+            const SizedBox(height: 18),
+
+            // 중간: 성장 비주얼 & 프로그레스
+            Row(
+              children: [
+                // 성장 비주얼 서클 (이모지 + 퍼센트)
+                SizedBox(
+                  width: 76,
+                  height: 76,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      CircularProgressIndicator(
+                        value: completionRate,
+                        strokeWidth: 7,
+                        backgroundColor: Colors.white12,
+                        color: stageInfo['color'] as Color,
+                      ),
+                      Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              stageInfo['emoji'] as String,
+                              style: const TextStyle(fontSize: 26),
+                            ),
+                            Text(
+                              '\${(completionRate * 100).toInt()}%',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 11,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 20),
+                // 상세 설명
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        stageInfo['title'] as String,
+                        style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.bold),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        stageInfo['sub'] as String,
+                        style: const TextStyle(color: Colors.white70, fontSize: 12, height: 1.3),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        '총 $total개 중 $completed개 완료 💧',
+                        style: const TextStyle(color: Color(0xFFE5D5B5), fontSize: 12, fontWeight: FontWeight.w600),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 20),
+            // 하단: 씨앗 → 새싹 → 나무 → 숲 단계별 미니 로드맵
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: Colors.black.withOpacity(0.25),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
-                    '오늘의 달성 현황',
-                    style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    '총 $total개 중 $completed개 완료!\n조금만 더 힘내세요 🔥',
-                    style: const TextStyle(color: Colors.white70, fontSize: 13, height: 1.4),
-                  ),
+                  _buildStageNode('씨앗', '🌱', 1, currentStage),
+                  _buildStageConnector(1, currentStage),
+                  _buildStageNode('새싹', '🌿', 2, currentStage),
+                  _buildStageConnector(2, currentStage),
+                  _buildStageNode('나무', '🌳', 3, currentStage),
+                  _buildStageConnector(3, currentStage),
+                  _buildStageNode('숲', '🌲', 4, currentStage),
                 ],
               ),
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildStageNode(String label, String emoji, int stageNum, int currentStage) {
+    final isActive = currentStage >= stageNum;
+    final isCurrent = currentStage == stageNum;
+
+    return Column(
+      children: [
+        Container(
+          width: 32,
+          height: 32,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: isCurrent
+                ? const Color(0xFFE5D5B5)
+                : (isActive ? const Color(0xFF4CAF50).withOpacity(0.3) : Colors.white10),
+            border: Border.all(
+              color: isCurrent
+                  ? Colors.white
+                  : (isActive ? const Color(0xFF4CAF50) : Colors.white24),
+              width: isCurrent ? 2 : 1,
+            ),
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            emoji,
+            style: const TextStyle(fontSize: 16),
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          label,
+          style: TextStyle(
+            color: isCurrent ? Colors.white : (isActive ? Colors.white70 : Colors.white38),
+            fontSize: 11,
+            fontWeight: isCurrent ? FontWeight.bold : FontWeight.normal,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildStageConnector(int beforeStage, int currentStage) {
+    final isPassed = currentStage > beforeStage;
+    return Expanded(
+      child: Container(
+        height: 2,
+        margin: const EdgeInsets.only(bottom: 18),
+        color: isPassed ? const Color(0xFF4CAF50) : Colors.white12,
       ),
     );
   }

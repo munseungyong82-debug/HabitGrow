@@ -10,7 +10,7 @@ class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
-  String get appTitle => '투이나우';
+  String get appTitle => '해빗그로우';
 
   @override
   String get languageCode => '한국어';
@@ -43,7 +43,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get loginGreeting => '반갑습니다!';
 
   @override
-  String get loginSubGreeting => '습관을 만들고 보상을 받아보세요';
+  String get loginSubGreeting => '매일의 습관이 자라, 미래의 내가 되다';
 
   @override
   String get loginApple => 'Apple로 시작하기';

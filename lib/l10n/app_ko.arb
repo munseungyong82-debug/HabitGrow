@@ -1,6 +1,6 @@
 {
   "@@locale": "ko",
-  "appTitle": "투이나우",
+  "appTitle": "해빗그로우",
   "languageCode": "한국어",
   "settings": "설정",
   "languageSetting": "언어 (Language)",
@@ -11,7 +11,7 @@
   "termsOfService": "이용약관",
   "privacyPolicy": "개인정보 처리방침",
   "loginGreeting": "반갑습니다!",
-  "loginSubGreeting": "습관을 만들고 보상을 받아보세요",
+  "loginSubGreeting": "매일의 습관이 자라, 미래의 내가 되다",
   "loginApple": "Apple로 시작하기",
   "loginGoogle": "Google로 시작하기",
   "loginEmail": "이메일로 시작하기",

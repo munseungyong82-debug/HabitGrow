@@ -3,7 +3,7 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
 
     <application
-        android:label="habit_party"
+        android:label="해빗그로우"
         android:name="${applicationName}"
         android:icon="@mipmap/launcher_icon">
         <activity

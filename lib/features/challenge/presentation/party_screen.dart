@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_party/features/challenge/presentation/challenge_detail_screen.dart';
 import 'package:habit_party/features/challenge/data/challenge_repository.dart';
 import 'package:habit_party/features/challenge/domain/challenge.dart';
+import 'package:habit_party/features/profile/data/user_provider.dart';
 
 IconData getIconFromCode(int codePoint) {
   switch (codePoint) {
@@ -40,6 +41,8 @@ class _PartyScreenState extends ConsumerState<PartyScreen> with SingleTickerProv
   @override
   Widget build(BuildContext context) {
     final challengesAsync = ref.watch(challengesStreamProvider);
+    final currentUser = ref.watch(currentUserStreamProvider).value;
+    final isAdmin = currentUser?.isAdmin ?? false;
 
     return Scaffold(
       backgroundColor: const Color(0xFF0D0D1A),
@@ -85,12 +88,14 @@ class _PartyScreenState extends ConsumerState<PartyScreen> with SingleTickerProv
         loading: () => const Center(child: CircularProgressIndicator(color: Color(0xFFE5D5B5))),
         error: (err, stack) => Center(child: Text('데이터를 불러오지 못했습니다: \$err', style: const TextStyle(color: Colors.white))),
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: const Color(0xFFE5D5B5),
-        onPressed: () {},
-        icon: const Icon(Icons.add, color: Colors.black),
-        label: const Text('파티 만들기', style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
-      ),
+      floatingActionButton: isAdmin
+          ? FloatingActionButton.extended(
+              backgroundColor: const Color(0xFFE5D5B5),
+              onPressed: () {},
+              icon: const Icon(Icons.add, color: Colors.black),
+              label: const Text('파티 만들기', style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
+            )
+          : null,
     );
   }
 

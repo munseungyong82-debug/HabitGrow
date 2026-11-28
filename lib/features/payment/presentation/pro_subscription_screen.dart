@@ -74,7 +74,7 @@ class _ProSubscriptionScreenState extends ConsumerState<ProSubscriptionScreen> {
         }
 
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Habit Party PRO 구독이 완료되었습니다! 🎉')),
+          const SnackBar(content: Text('HabitGrow PRO 구독이 완료되었습니다! 🎉')),
         );
         Navigator.pop(context);
       } else {
@@ -216,7 +216,7 @@ class _ProSubscriptionScreenState extends ConsumerState<ProSubscriptionScreen> {
                       const Icon(Icons.workspace_premium, color: Color(0xFFE5D5B5), size: 64),
                       const SizedBox(height: 16),
                       const Text(
-                        'Habit Party PRO',
+                        'HabitGrow PRO',
                         style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: Colors.white),
                       ),
                       const SizedBox(height: 8),

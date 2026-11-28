@@ -107,7 +107,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In ko, this message translates to:
-  /// **'투이나우'**
+  /// **'해빗그로우'**
   String get appTitle;
 
   /// No description provided for @languageCode.
@@ -173,7 +173,7 @@ abstract class AppLocalizations {
   /// No description provided for @loginSubGreeting.
   ///
   /// In ko, this message translates to:
-  /// **'습관을 만들고 보상을 받아보세요'**
+  /// **'매일의 습관이 자라, 미래의 내가 되다'**
   String get loginSubGreeting;
 
   /// No description provided for @loginApple.
