@@ -4,12 +4,12 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:habit_party/l10n/app_localizations.dart';
+import 'package:habitgrow/l10n/app_localizations.dart';
 import 'firebase_options.dart';
-import 'package:habit_party/features/challenge/presentation/main_screen.dart';
-import 'package:habit_party/core/presentation/theme_provider.dart';
-import 'package:habit_party/core/presentation/locale_provider.dart';
-import 'package:habit_party/features/challenge/data/seed_data.dart'; // 시드 데이터 임포트
+import 'package:habitgrow/features/challenge/presentation/main_screen.dart';
+import 'package:habitgrow/core/presentation/theme_provider.dart';
+import 'package:habitgrow/core/presentation/locale_provider.dart';
+import 'package:habitgrow/features/challenge/data/seed_data.dart'; // 시드 데이터 임포트
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -18,7 +18,7 @@ void main() async {
   );
 
   // 1. 앱 화면을 0.1초 만에 즉시 띄워서 아이콘 멈춤(스플래시 프리징) 방지
-  runApp(const ProviderScope(child: HabitPartyApp()));
+  runApp(const ProviderScope(child: HabitGrowApp()));
 
   // 2. 부가 작업(FCM 토큰, 시드 데이터)은 백그라운드에서 비동기로 실행
   _initBackgroundTasks();
@@ -52,8 +52,8 @@ final authStateProvider = StreamProvider<User?>((ref) {
   return FirebaseAuth.instance.authStateChanges();
 });
 
-class HabitPartyApp extends ConsumerWidget {
-  const HabitPartyApp({super.key});
+class HabitGrowApp extends ConsumerWidget {
+  const HabitGrowApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

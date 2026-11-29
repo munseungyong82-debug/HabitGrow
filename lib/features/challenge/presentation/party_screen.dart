@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:habit_party/features/challenge/presentation/challenge_detail_screen.dart';
-import 'package:habit_party/features/challenge/data/challenge_repository.dart';
-import 'package:habit_party/features/challenge/domain/challenge.dart';
-import 'package:habit_party/features/profile/data/user_provider.dart';
+import 'package:habitgrow/features/challenge/presentation/challenge_detail_screen.dart';
+import 'package:habitgrow/features/challenge/data/challenge_repository.dart';
+import 'package:habitgrow/features/challenge/domain/challenge.dart';
+import 'package:habitgrow/features/profile/data/user_provider.dart';
 
 IconData getIconFromCode(int codePoint) {
   switch (codePoint) {

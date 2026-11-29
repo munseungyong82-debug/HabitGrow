@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:habit_party/features/challenge/presentation/calendar_screen.dart';
-import 'package:habit_party/features/challenge/presentation/notification_screen.dart';
-import 'package:habit_party/features/challenge/presentation/challenge_detail_screen.dart';
-import 'package:habit_party/features/verification/presentation/verification_screen.dart';
-import 'package:habit_party/features/home/domain/user_challenge.dart';
-import 'package:habit_party/features/home/data/user_challenge_repository.dart';
+import 'package:habitgrow/features/challenge/presentation/calendar_screen.dart';
+import 'package:habitgrow/features/challenge/presentation/notification_screen.dart';
+import 'package:habitgrow/features/challenge/presentation/challenge_detail_screen.dart';
+import 'package:habitgrow/features/verification/presentation/verification_screen.dart';
+import 'package:habitgrow/features/home/domain/user_challenge.dart';
+import 'package:habitgrow/features/home/data/user_challenge_repository.dart';
 
 IconData getIconFromCode(int codePoint) {
   switch (codePoint) {

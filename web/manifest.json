@@ -1,6 +1,6 @@
 {
-    "name": "habit_party",
-    "short_name": "habit_party",
+    "name": "HabitGrow",
+    "short_name": "HabitGrow",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0D0D1A",

@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:habit_party/features/profile/presentation/settings_screen.dart';
-import 'package:habit_party/features/profile/data/user_provider.dart';
-import 'package:habit_party/features/store/presentation/store_screen.dart';
-import 'package:habit_party/features/challenge/presentation/my_challenges_screen.dart';
-import 'package:habit_party/features/profile/presentation/my_calendar_screen.dart';
-import 'package:habit_party/features/payment/presentation/recharge_screen.dart';
-import 'package:habit_party/features/payment/presentation/pro_subscription_screen.dart';
-import 'package:habit_party/features/payment/presentation/point_history_screen.dart';
-import 'package:habit_party/features/payment/presentation/refund_screen.dart';
-import 'package:habit_party/core/presentation/main_tab_provider.dart';
+import 'package:habitgrow/features/profile/presentation/settings_screen.dart';
+import 'package:habitgrow/features/profile/data/user_provider.dart';
+import 'package:habitgrow/features/store/presentation/store_screen.dart';
+import 'package:habitgrow/features/challenge/presentation/my_challenges_screen.dart';
+import 'package:habitgrow/features/profile/presentation/my_calendar_screen.dart';
+import 'package:habitgrow/features/payment/presentation/recharge_screen.dart';
+import 'package:habitgrow/features/payment/presentation/pro_subscription_screen.dart';
+import 'package:habitgrow/features/payment/presentation/point_history_screen.dart';
+import 'package:habitgrow/features/payment/presentation/refund_screen.dart';
+import 'package:habitgrow/core/presentation/main_tab_provider.dart';
 
 class MyPageScreen extends ConsumerWidget {
   const MyPageScreen({super.key});

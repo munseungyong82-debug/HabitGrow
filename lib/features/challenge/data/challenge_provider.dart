@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:habit_party/core/models/challenge_model.dart';
+import 'package:habitgrow/core/models/challenge_model.dart';
 
 // 탐색 마켓의 카테고리 필터 상태
 final selectedCategoryProvider = NotifierProvider<CategoryNotifier, String>(CategoryNotifier.new);

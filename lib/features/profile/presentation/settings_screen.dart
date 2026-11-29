@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:habit_party/l10n/app_localizations.dart';
-import 'package:habit_party/core/presentation/locale_provider.dart';
-import 'package:habit_party/core/presentation/terms_screen.dart';
-import 'package:habit_party/core/constants/terms_constants.dart';
-import 'package:habit_party/core/presentation/theme_provider.dart';
+import 'package:habitgrow/l10n/app_localizations.dart';
+import 'package:habitgrow/core/presentation/locale_provider.dart';
+import 'package:habitgrow/core/presentation/terms_screen.dart';
+import 'package:habitgrow/core/constants/terms_constants.dart';
+import 'package:habitgrow/core/presentation/theme_provider.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:habit_party/features/auth/data/auth_repository.dart';
-import 'package:habit_party/core/presentation/main_tab_provider.dart';
-import 'package:habit_party/features/profile/presentation/edit_profile_screen.dart';
+import 'package:habitgrow/features/auth/data/auth_repository.dart';
+import 'package:habitgrow/core/presentation/main_tab_provider.dart';
+import 'package:habitgrow/features/profile/presentation/edit_profile_screen.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});

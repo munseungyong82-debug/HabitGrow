@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:habit_party/l10n/app_localizations.dart';
-import 'package:habit_party/core/presentation/main_tab_provider.dart';
-import 'package:habit_party/features/auth/presentation/login_screen.dart';
-import 'package:habit_party/features/home/presentation/home_screen.dart';
-import 'package:habit_party/features/challenge/presentation/explore_screen.dart';
-import 'package:habit_party/features/challenge/presentation/party_screen.dart';
-import 'package:habit_party/features/profile/presentation/my_page_screen.dart';
-import 'package:habit_party/features/verification/presentation/verification_screen.dart';
+import 'package:habitgrow/l10n/app_localizations.dart';
+import 'package:habitgrow/core/presentation/main_tab_provider.dart';
+import 'package:habitgrow/features/auth/presentation/login_screen.dart';
+import 'package:habitgrow/features/home/presentation/home_screen.dart';
+import 'package:habitgrow/features/challenge/presentation/explore_screen.dart';
+import 'package:habitgrow/features/challenge/presentation/party_screen.dart';
+import 'package:habitgrow/features/profile/presentation/my_page_screen.dart';
+import 'package:habitgrow/features/verification/presentation/verification_screen.dart';
 
 class MainScreen extends ConsumerWidget {
   const MainScreen({super.key});

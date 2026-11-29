@@ -1,5 +1,5 @@
-name: habit_party
-description: "A new Flutter project."
+name: habitgrow
+description: "HabitGrow - Habit & Routine Tracker"
 publish_to: 'none'
 
 version: 1.0.3+12

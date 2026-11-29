@@ -1,6 +1,6 @@
 {
   "name": "functions",
-  "description": "Cloud Functions for Habit Party",
+  "description": "Cloud Functions for HabitGrow",
   "scripts": {
     "lint": "eslint .",
     "serve": "firebase emulators:start --only functions",

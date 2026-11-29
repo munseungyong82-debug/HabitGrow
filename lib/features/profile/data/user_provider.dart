@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:habit_party/core/models/user_model.dart';
-import 'package:habit_party/main.dart'; // authStateProvider를 가져오기 위함
+import 'package:habitgrow/core/models/user_model.dart';
+import 'package:habitgrow/main.dart'; // authStateProvider를 가져오기 위함
 
 // 현재 로그인한 유저의 정보를 실시간으로 구독(Stream)하는 Provider
 final currentUserStreamProvider = StreamProvider<UserModel?>((ref) {

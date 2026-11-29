@@ -1,8 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:habit_party/features/home/domain/user_challenge.dart';
-import 'package:habit_party/main.dart';
+import 'package:habitgrow/features/home/domain/user_challenge.dart';
+import 'package:habitgrow/main.dart';
 
 final userChallengeRepositoryProvider = Provider<UserChallengeRepository>((ref) {
   return UserChallengeRepository(FirebaseFirestore.instance);

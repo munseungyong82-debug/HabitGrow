@@ -1,14 +1,14 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:habit_party/features/auth/data/auth_repository.dart';
-import 'package:habit_party/features/auth/presentation/email_login_screen.dart';
-import 'package:habit_party/core/presentation/terms_screen.dart';
-import 'package:habit_party/core/constants/terms_constants.dart';
-import 'package:habit_party/l10n/app_localizations.dart';
-import 'package:habit_party/core/presentation/locale_provider.dart';
-import 'package:habit_party/core/presentation/main_tab_provider.dart';
-import 'package:habit_party/main.dart';
+import 'package:habitgrow/features/auth/data/auth_repository.dart';
+import 'package:habitgrow/features/auth/presentation/email_login_screen.dart';
+import 'package:habitgrow/core/presentation/terms_screen.dart';
+import 'package:habitgrow/core/constants/terms_constants.dart';
+import 'package:habitgrow/l10n/app_localizations.dart';
+import 'package:habitgrow/core/presentation/locale_provider.dart';
+import 'package:habitgrow/core/presentation/main_tab_provider.dart';
+import 'package:habitgrow/main.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:habit_party/core/models/challenge_model.dart';
-import 'package:habit_party/features/challenge/presentation/challenge_detail_screen.dart';
-import 'package:habit_party/features/challenge/data/challenge_provider.dart';
-import 'package:habit_party/features/profile/data/user_provider.dart';
-import 'package:habit_party/l10n/app_localizations.dart';
+import 'package:habitgrow/core/models/challenge_model.dart';
+import 'package:habitgrow/features/challenge/presentation/challenge_detail_screen.dart';
+import 'package:habitgrow/features/challenge/data/challenge_provider.dart';
+import 'package:habitgrow/features/profile/data/user_provider.dart';
+import 'package:habitgrow/l10n/app_localizations.dart';
 
 class ExploreScreen extends ConsumerWidget {
   const ExploreScreen({super.key});

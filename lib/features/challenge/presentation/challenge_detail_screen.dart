@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:habit_party/features/challenge/data/challenge_repository.dart';
-import 'package:habit_party/core/presentation/main_tab_provider.dart';
+import 'package:habitgrow/features/challenge/data/challenge_repository.dart';
+import 'package:habitgrow/core/presentation/main_tab_provider.dart';
 
 class ChallengeDetailScreen extends ConsumerStatefulWidget {
   final String challengeId;

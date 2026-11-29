@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:habit_party/core/services/payment_service.dart';
+import 'package:habitgrow/core/services/payment_service.dart';
 
 class RechargeScreen extends ConsumerStatefulWidget {
   const RechargeScreen({super.key});

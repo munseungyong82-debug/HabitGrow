@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
-import 'package:habit_party/features/home/data/user_challenge_repository.dart';
+import 'package:habitgrow/features/home/data/user_challenge_repository.dart';
 
 class VerificationScreen extends ConsumerStatefulWidget {
   final String challengeId;
