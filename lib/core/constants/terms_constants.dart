@@ -112,22 +112,21 @@ Recolectamos información para gestionar cuentas y servicios.
 [RED]Podemos enviar imágenes a Google Vision API para verificación de IA. Se destruyen inmediatamente después.[/RED]''';
     case 'ko':
     default:
-      return '''1. 개인정보 수집 및 이용 목적
-회사는 다음의 목적을 위해 개인정보를 처리합니다.
-가. 회원가입 및 관리
-나. 서비스 제공 (챌린지 참여 관리, 결제 및 환급)
-[RED]다. AI 사진 검증을 위한 이미지 데이터 분석 및 머신러닝 학습[/RED]
+      return '''1. 수집하는 개인정보 항목 및 목적
+짐솔루션(JIM SOLUTION, 개발자 Kenneth Mun)은 해빗그로우(HabitGrow) 서비스 제공을 위해 최소한의 개인정보를 수집합니다.
+- 수집 항목: 이메일 주소, 이름/닉네임, 기기 식별자, 결제 기록(구독 시), 앱 사용 기록
+- 이용 목적: 회원 식별, 인앱 결제(구독) 처리, 습관 관리 및 루틴 알림 제공, 서비스 개선
 
-2. 수집하는 개인정보 항목
-- 필수: 이메일, 닉네임, 기기 고유 식별번호
-[RED]- 선택: 프로필 사진, 카메라 및 앨범 접근 권한[/RED]
-- 서비스 이용 기록: [RED]챌린지 인증 사진[/RED], 접속 로그
+2. 보유기간 및 파기
+- 이용 목적이 달성되거나 회원 탈퇴(계정 삭제)를 요청하는 경우 지체 없이 즉시 파기합니다.
 
-3. 보유기간
-가. 회원 정보: 탈퇴 시 즉시 파기
-[RED]나. 인증 사진: 챌린지 종료 및 정산 완료 후 30일 이내 파기[/RED]
+3. 제3자 제공 및 위탁
+서비스는 원칙적으로 이용자의 개인정보를 외부에 제공하지 않으나, 인프라 운영을 위해 아래 서비스를 이용합니다.
+- Google Play Services (인앱 결제 및 스토어 연동)
+- Firebase (Google LLC - 데이터베이스 및 로그인 연동)
+- RevenueCat (구독 결제 관리)
 
-4. 제3자 제공
-[RED]회사는 원칙적으로 제3자에게 정보를 제공하지 않으나, AI 검증을 위해 Google Vision API 에 이미지를 임시 전송할 수 있으며 검증 직후 즉시 파기합니다.[/RED]''';
+4. 개인정보 보호책임자
+- 담당자: Kenneth Mun (munseungyong82@gmail.com)''';
   }
 }
