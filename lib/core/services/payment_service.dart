@@ -8,8 +8,8 @@ final paymentServiceProvider = Provider<PaymentService>((ref) {
 });
 
 class PaymentService {
-  // Replace with your RevenueCat API Keys
-  static const _appleApiKey = 'appl_XxLapGfJIeiJocDACwiOoKEfeco';
+  // RevenueCat API Keys (HabitGrow)
+  static const _appleApiKey = 'appl_CRiLznwDkyUfQLzkqjCApjwClKV';
   static const _googleApiKey = 'goog_kPegJVolieJwvNFJObUvjSUhSWi';
   
   bool _isConfigured = false;
