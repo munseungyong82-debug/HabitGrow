@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:habitgrow/core/constants/terms_constants.dart';
+import 'package:habitgrow/core/presentation/terms_screen.dart';
 import 'package:habitgrow/core/services/payment_service.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -83,6 +85,64 @@ class _ProSubscriptionScreenState extends ConsumerState<ProSubscriptionScreen> {
         );
       }
     }
+  }
+
+  Future<void> _restorePurchases() async {
+    setState(() {
+      _isProcessing = true;
+    });
+
+    final paymentService = ref.read(paymentServiceProvider);
+    final restored = await paymentService.restorePurchases();
+
+    if (mounted) {
+      setState(() {
+        _isProcessing = false;
+      });
+      if (restored) {
+        final user = FirebaseAuth.instance.currentUser;
+        if (user != null) {
+          await FirebaseFirestore.instance.collection('users').doc(user.uid).update({
+            'isPro': true,
+          });
+        }
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('HabitGrow PRO 구독이 복원되었습니다! 🎉')),
+        );
+        Navigator.pop(context);
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('복원할 활성 구독 내역이 없습니다.')),
+        );
+      }
+    }
+  }
+
+  void _openTerms(BuildContext context) {
+    final locale = Localizations.localeOf(context).languageCode;
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => TermsScreen(
+          title: '서비스 이용약관',
+          content: getTermsOfServiceText(locale),
+        ),
+      ),
+    );
+  }
+
+  void _openPrivacyPolicy(BuildContext context) {
+    final locale = Localizations.localeOf(context).languageCode;
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => TermsScreen(
+          title: '개인정보 처리방침',
+          content: getPrivacyPolicyText(locale),
+        ),
+      ),
+    );
   }
 
   Widget _buildBenefitItem(IconData icon, String title, String description) {
@@ -229,7 +289,7 @@ class _ProSubscriptionScreenState extends ConsumerState<ProSubscriptionScreen> {
                 ),
                 const SizedBox(height: 48),
 
-                _buildBenefitItem(Icons.block, '광고 완벽 제거', '모든 광고가 사라지며 더욱 쾌적하게 챌린지에 집중합니다.'),
+                _buildBenefitItem(Icons.workspace_premium, '집중 몰입 & 추가 리워드', 'PRO 전용 테마와 챌린지 달성 시 추가 포인트 혜택을 제공합니다.'),
                 _buildBenefitItem(Icons.all_inclusive, '무제한 챌린지 참여', '동시 참여 가능한 챌린지 개수 제한이 해제됩니다.'),
                 _buildBenefitItem(Icons.auto_awesome, 'AI 맞춤형 습관 분석', '습관 데이터를 바탕으로 주간 AI 리포트와 피드백을 제공합니다.'),
                 _buildBenefitItem(Icons.star, 'PRO 전용 프로필 배지', '프로필과 챌린지 랭킹에 골드 PRO 배지가 표시됩니다.'),
@@ -281,15 +341,52 @@ class _ProSubscriptionScreenState extends ConsumerState<ProSubscriptionScreen> {
                           ],
                         ),
                 ),
-                const SizedBox(height: 16),
-                const Center(
-                  child: Text(
-                    '결제 시 앱스토어 계정으로 청구되며, 구독은 언제든지 취소할 수 있습니다.',
-                    style: TextStyle(color: Colors.white38, fontSize: 12),
-                    textAlign: TextAlign.center,
+                const SizedBox(height: 12),
+                Center(
+                  child: TextButton(
+                    onPressed: _isProcessing ? null : _restorePurchases,
+                    child: const Text(
+                      '구매 복원하기',
+                      style: TextStyle(
+                        color: Color(0xFFE5D5B5),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        decoration: TextDecoration.underline,
+                        decorationColor: Color(0xFFE5D5B5),
+                      ),
+                    ),
                   ),
                 ),
-                const SizedBox(height: 48),
+                const SizedBox(height: 8),
+                const Center(
+                  child: Text(
+                    '결제 확인 시 Apple ID 계정으로 요금이 청구됩니다. 현재 구독 기간이 종료되기 최소 24시간 전에 자동 갱신을 해제하지 않으면 구독이 자동으로 갱신되며, 기기의 App Store 계정 설정에서 언제든지 관리 및 취소할 수 있습니다.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: Colors.white38, fontSize: 11, height: 1.5),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    TextButton(
+                      onPressed: () => _openTerms(context),
+                      child: const Text(
+                        '이용약관',
+                        style: TextStyle(color: Colors.white60, fontSize: 12, decoration: TextDecoration.underline, decorationColor: Colors.white60),
+                      ),
+                    ),
+                    const Text('·', style: TextStyle(color: Colors.white38)),
+                    TextButton(
+                      onPressed: () => _openPrivacyPolicy(context),
+                      child: const Text(
+                        '개인정보 처리방침',
+                        style: TextStyle(color: Colors.white60, fontSize: 12, decoration: TextDecoration.underline, decorationColor: Colors.white60),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 32),
               ],
             ),
           ),

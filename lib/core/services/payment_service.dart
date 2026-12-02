@@ -74,6 +74,18 @@ class PaymentService {
     }
   }
 
+  /// Restore previous purchases
+  Future<bool> restorePurchases() async {
+    if (!_isConfigured) await init();
+    try {
+      final customerInfo = await Purchases.restorePurchases();
+      return _checkIsPro(customerInfo);
+    } catch (e) {
+      print('Restore purchases failed: $e');
+      return false;
+    }
+  }
+
   /// Check if the user is PRO (Has entitlement)
   Future<bool> checkProStatus() async {
     if (!_isConfigured) await init();
@@ -86,9 +98,9 @@ class PaymentService {
   }
 
   bool _checkIsPro(CustomerInfo customerInfo) {
-    // Check if the entitlement 'habit_party_pro' is active
-    if (customerInfo.entitlements.all['habit_party_pro'] != null &&
-        customerInfo.entitlements.all['habit_party_pro']!.isActive) {
+    // Check if the entitlement 'habitgrow_pro' is active
+    if (customerInfo.entitlements.all['habitgrow_pro'] != null &&
+        customerInfo.entitlements.all['habitgrow_pro']!.isActive) {
       return true;
     }
     return false;
