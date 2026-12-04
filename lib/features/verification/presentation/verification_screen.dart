@@ -133,7 +133,7 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
                 style: TextStyle(color: Color(0xFFE5D5B5), fontSize: 24, fontWeight: FontWeight.bold)
               ),
               const SizedBox(height: 12),
-              const Text('AI 검증이 완료되었습니다.\n성공적으로 예치금을 방어했어요!', 
+              const Text('오늘의 습관 인증이 완료되었습니다!\n성장 포인트 +100 P가 적립되었어요! 🌱', 
                 textAlign: TextAlign.center,
                 style: TextStyle(color: Colors.white70, fontSize: 14)
               ),

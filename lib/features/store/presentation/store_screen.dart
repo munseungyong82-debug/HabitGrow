@@ -25,8 +25,8 @@ class StoreScreen extends ConsumerWidget {
         context: context,
         builder: (ctx) => AlertDialog(
           backgroundColor: const Color(0xFF171721),
-          title: const Text('구매 완료! 🎉', style: TextStyle(color: Colors.amber)),
-          content: Text('$itemName을(를) 구매하셨습니다.\n남은 예치금: \${user.points - price} P', style: const TextStyle(color: Colors.white)),
+          title: const Text('교환 완료! 🎉', style: TextStyle(color: Colors.amber)),
+          content: Text('$itemName을(를) 교환하셨습니다.\n남은 성장 포인트: ${user.points - price} P', style: const TextStyle(color: Colors.white)),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
@@ -60,8 +60,8 @@ class StoreScreen extends ConsumerWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('내 예치금(포인트)', style: TextStyle(color: Colors.white70, fontSize: 16)),
-                Text('\${user.points} P', style: const TextStyle(color: Colors.amberAccent, fontSize: 24, fontWeight: FontWeight.bold)),
+                const Text('보유 성장 포인트', style: TextStyle(color: Colors.white70, fontSize: 16)),
+                Text('${user.points} P', style: const TextStyle(color: Colors.amberAccent, fontSize: 24, fontWeight: FontWeight.bold)),
               ],
             ),
           ),
@@ -114,7 +114,7 @@ class StoreScreen extends ConsumerWidget {
                   foregroundColor: Colors.black,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                 ),
-                child: Text('\$price P 구매', style: const TextStyle(fontWeight: FontWeight.bold)),
+                child: Text('$price P 교환', style: const TextStyle(fontWeight: FontWeight.bold)),
               ),
             ),
           )

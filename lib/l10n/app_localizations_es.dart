@@ -185,7 +185,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get deleteAccountWarning =>
-      'Todos los depósitos y registros de desafíos se eliminarán de forma permanente y no se podrán recuperar.';
+      'Todos los puntos de crecimiento y registros de desafíos se eliminarán de forma permanente y no se podrán recuperar.';
 
   @override
   String get deleteAccountBtn => 'Eliminar';

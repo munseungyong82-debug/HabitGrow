@@ -342,7 +342,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               style: const TextStyle(fontSize: 26),
                             ),
                             Text(
-                              '\${(completionRate * 100).toInt()}%',
+                              '${(completionRate * 100).toInt()}%',
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.bold,
@@ -523,9 +523,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      const Icon(Icons.monetization_on, size: 14, color: Colors.amber),
+                      Icon(
+                        habit.isCompletedToday ? Icons.check_circle : Icons.eco,
+                        size: 14,
+                        color: const Color(0xFFE5D5B5),
+                      ),
                       const SizedBox(width: 4),
-                      Text("${habit.stakedPoints}P 예치중", style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                      Text(
+                        habit.isCompletedToday ? "오늘 인증 완료 (+100 P)" : "인증 시 +100 P 성장 포인트",
+                        style: const TextStyle(color: Colors.white70, fontSize: 12),
+                      ),
                     ],
                   ),
                 ],

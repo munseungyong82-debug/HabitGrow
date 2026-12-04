@@ -182,7 +182,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccountWarning =>
-      'All deposits and challenge records will be permanently deleted and cannot be recovered.';
+      'All growth points and challenge records will be permanently deleted and cannot be recovered.';
 
   @override
   String get deleteAccountBtn => 'Delete Account';

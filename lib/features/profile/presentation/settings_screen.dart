@@ -59,7 +59,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
         title: const Text('회원 탈퇴', style: TextStyle(color: Colors.redAccent)),
-        content: Text('정말로 탈퇴하시겠습니까?\n모든 예치금과 챌린지 기록이 영구적으로 삭제되며 복구할 수 없습니다.', style: TextStyle(color: isDark ? Colors.white70 : Colors.black54)),
+        content: Text('정말로 탈퇴하시겠습니까?\n모든 성장 포인트와 챌린지 기록이 영구적으로 삭제되며 복구할 수 없습니다.', style: TextStyle(color: isDark ? Colors.white70 : Colors.black54)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
@@ -246,7 +246,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               )));
             },
           ),
-          _buildListTile(title: l10n.settingsVersionInfo, icon: Icons.info_outline, trailingText: '1.0.0', isDark: isDark, onTap: () {}),
+          _buildListTile(title: l10n.settingsVersionInfo, icon: Icons.info_outline, trailingText: '1.0.3', isDark: isDark, onTap: () {}),
           const SizedBox(height: 32),
         ],
       ),

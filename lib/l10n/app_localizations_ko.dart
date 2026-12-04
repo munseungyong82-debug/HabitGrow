@@ -179,7 +179,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get deleteAccountConfirm => '정말로 탈퇴하시겠습니까?';
 
   @override
-  String get deleteAccountWarning => '모든 예치금과 챌린지 기록이 영구적으로 삭제되며 복구할 수 없습니다.';
+  String get deleteAccountWarning => '모든 성장 포인트와 챌린지 기록이 영구적으로 삭제되며 복구할 수 없습니다.';
 
   @override
   String get deleteAccountBtn => '탈퇴하기';

@@ -56,7 +56,7 @@
   "settingsVersionInfo": "Información de Versión",
   "logoutConfirm": "¿Estás seguro de que quieres cerrar sesión?",
   "deleteAccountConfirm": "¿Estás seguro de que quieres eliminar tu cuenta?",
-  "deleteAccountWarning": "Todos los depósitos y registros de desafíos se eliminarán de forma permanente y no se podrán recuperar.",
+  "deleteAccountWarning": "Todos los puntos de crecimiento y registros de desafíos se eliminarán de forma permanente y no se podrán recuperar.",
   "deleteAccountBtn": "Eliminar",
   "appInfo": "Información de la App",
   "selectLanguage": "Seleccionar Idioma",

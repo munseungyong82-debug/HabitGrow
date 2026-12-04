@@ -42,14 +42,25 @@ class UserChallengeRepository {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) throw Exception('로그인이 필요합니다.');
 
-    await _firestore
-        .collection('users')
-        .doc(user.uid)
-        .collection('user_challenges')
-        .doc(challengeId)
-        .update({
+    final userRef = _firestore.collection('users').doc(user.uid);
+    final challengeRef = userRef.collection('user_challenges').doc(challengeId);
+
+    await challengeRef.update({
       'isCompletedToday': true,
       'lastVerifiedAt': FieldValue.serverTimestamp(),
+    });
+
+    // 습관 인증 성공 시 성장 포인트(+100 P) 및 경험치(+25 EXP) 보상 적립
+    await userRef.set({
+      'points': FieldValue.increment(100),
+      'exp': FieldValue.increment(25),
+    }, SetOptions(merge: true));
+
+    await userRef.collection('transactions').add({
+      'title': '습관 인증 성장 포인트 보상',
+      'amount': 100,
+      'type': 'reward',
+      'createdAt': FieldValue.serverTimestamp(),
     });
   }
 }

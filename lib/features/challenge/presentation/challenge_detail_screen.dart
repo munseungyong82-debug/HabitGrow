@@ -69,12 +69,12 @@ class _ChallengeDetailScreenState extends ConsumerState<ChallengeDetailScreen> {
       await repo.joinChallenge(
         userId: user.uid,
         challengeId: widget.challengeId, 
-        stakedPoints: widget.stakedPoints,
+        stakedPoints: 0,
       );
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('🎉 챌린지 참여가 완료되었습니다! 예치금이 차감되었습니다.')),
+          const SnackBar(content: Text('🎉 챌린지 참여가 완료되었습니다! 매일 인증하고 성장 포인트를 모아보세요.')),
         );
         Navigator.pop(context); // 이전 화면으로 돌아가기
       }
@@ -159,6 +159,8 @@ class _ChallengeDetailScreenState extends ConsumerState<ChallengeDetailScreen> {
                           _buildInfoRow(Icons.check_circle_outline, '인증 빈도', '매일 (주 7일)'),
                           const Divider(color: Colors.white12, height: 24),
                           _buildInfoRow(Icons.timer_outlined, '인증 시간', '오전 06:00 ~ 오전 07:30'),
+                          const Divider(color: Colors.white12, height: 24),
+                          _buildInfoRow(Icons.eco, '참여 혜택', '무료 참여 · 매일 +100 P'),
                         ],
                       ),
                     ),
@@ -167,7 +169,7 @@ class _ChallengeDetailScreenState extends ConsumerState<ChallengeDetailScreen> {
                     const Text('인증 방법 (AI 자동 검증)', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 12),
                     const Text(
-                      '현재 시간을 확인할 수 있는 시계나 타이머가 보이도록 사진을 촬영해 주세요. AI가 사진을 분석하여 즉시 인증을 확인합니다.',
+                      '현재 시간을 확인할 수 있는 시계나 타이머가 보이도록 사진을 촬영해 주세요. AI가 사진을 분석하여 즉시 인증을 확인하고 성장 포인트를 적립해 드립니다.',
                       style: TextStyle(color: Colors.white70, height: 1.5),
                     ),
                   ],
@@ -193,7 +195,7 @@ class _ChallengeDetailScreenState extends ConsumerState<ChallengeDetailScreen> {
                   ),
                   child: _isLoading
                       ? const CircularProgressIndicator(color: Colors.black)
-                      : Text('${widget.stakedPoints} P 걸고 참가하기', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                      : const Text('무료로 챌린지 참가하기', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                 ),
               ),
             ),

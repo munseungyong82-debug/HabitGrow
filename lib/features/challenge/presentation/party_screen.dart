@@ -184,7 +184,7 @@ class _PartyScreenState extends ConsumerState<PartyScreen> with SingleTickerProv
                         children: [
                           const Icon(Icons.group, size: 12, color: Colors.white),
                           const SizedBox(width: 4),
-                          Text("\${party.participants}명 참여중", style: const TextStyle(color: Colors.white, fontSize: 11)),
+                          Text("${party.participants}명 참여중", style: const TextStyle(color: Colors.white, fontSize: 11)),
                         ],
                       ),
                     ),
@@ -220,10 +220,10 @@ class _PartyScreenState extends ConsumerState<PartyScreen> with SingleTickerProv
                         ],
                       ),
                       Row(
-                        children: [
-                          const Icon(Icons.monetization_on, size: 14, color: Colors.amber),
-                          const SizedBox(width: 4),
-                          Text("\${party.stakedPoints}P 예치", style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.bold)),
+                        children: const [
+                          Icon(Icons.eco, size: 14, color: Color(0xFFE5D5B5)),
+                          SizedBox(width: 4),
+                          Text("무료 참여 · +100 P", style: TextStyle(color: Color(0xFFE5D5B5), fontSize: 12, fontWeight: FontWeight.bold)),
                         ],
                       ),
                     ],

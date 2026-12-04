@@ -56,7 +56,7 @@
   "settingsVersionInfo": "Version Info",
   "logoutConfirm": "Are you sure you want to log out?",
   "deleteAccountConfirm": "Are you sure you want to delete your account?",
-  "deleteAccountWarning": "All deposits and challenge records will be permanently deleted and cannot be recovered.",
+  "deleteAccountWarning": "All growth points and challenge records will be permanently deleted and cannot be recovered.",
   "deleteAccountBtn": "Delete Account",
   "appInfo": "App Information",
   "selectLanguage": "Select Language",

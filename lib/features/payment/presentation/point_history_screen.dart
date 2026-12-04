@@ -23,7 +23,7 @@ class _PointHistoryScreenState extends ConsumerState<PointHistoryScreen> {
       backgroundColor: const Color(0xFF0D0D1A),
       appBar: AppBar(
         backgroundColor: const Color(0xFF171721),
-        title: const Text('결제/이용 내역', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
+        title: const Text('성장 포인트 내역', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
         elevation: 0,
         iconTheme: const IconThemeData(color: Colors.white),
       ),
@@ -47,7 +47,7 @@ class _PointHistoryScreenState extends ConsumerState<PointHistoryScreen> {
 
           if (docs.isEmpty) {
             return const Center(
-              child: Text('결제/이용 내역이 없습니다.', style: TextStyle(color: Colors.white54)),
+              child: Text('아직 포인트 적립/사용 내역이 없습니다.', style: TextStyle(color: Colors.white54)),
             );
           }
 

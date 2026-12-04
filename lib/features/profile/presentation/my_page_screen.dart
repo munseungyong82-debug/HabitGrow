@@ -5,10 +5,8 @@ import 'package:habitgrow/features/profile/data/user_provider.dart';
 import 'package:habitgrow/features/store/presentation/store_screen.dart';
 import 'package:habitgrow/features/challenge/presentation/my_challenges_screen.dart';
 import 'package:habitgrow/features/profile/presentation/my_calendar_screen.dart';
-import 'package:habitgrow/features/payment/presentation/recharge_screen.dart';
 import 'package:habitgrow/features/payment/presentation/pro_subscription_screen.dart';
 import 'package:habitgrow/features/payment/presentation/point_history_screen.dart';
-import 'package:habitgrow/features/payment/presentation/refund_screen.dart';
 import 'package:habitgrow/core/presentation/main_tab_provider.dart';
 
 class MyPageScreen extends ConsumerWidget {
@@ -220,7 +218,7 @@ class MyPageScreen extends ConsumerWidget {
                                           children: const [
                                             Text('HabitGrow PRO 👑', style: TextStyle(color: Colors.black87, fontSize: 16, fontWeight: FontWeight.bold)),
                                             SizedBox(height: 4),
-                                            Text('광고 제거 · 무제한 챌린지 · AI 분석', style: TextStyle(color: Colors.black54, fontSize: 12, fontWeight: FontWeight.bold)),
+                                            Text('집중 몰입 · 무제한 챌린지 · AI 분석', style: TextStyle(color: Colors.black54, fontSize: 12, fontWeight: FontWeight.bold)),
                                           ],
                                         ),
                                       ),
@@ -233,7 +231,7 @@ class MyPageScreen extends ConsumerWidget {
                           ),
                           const SizedBox(height: 24),
 
-                          // 3. 지갑(예치금/상금) 영역
+                          // 3. 성장 포인트 & 레벨 영역
                           Container(
                             padding: const EdgeInsets.all(20),
                             decoration: BoxDecoration(
@@ -248,16 +246,16 @@ class MyPageScreen extends ConsumerWidget {
                               children: [
                                 Row(
                                   children: [
-                                    const Icon(Icons.account_balance_wallet, color: Colors.white),
+                                    const Icon(Icons.eco, color: Color(0xFFE5D5B5)),
                                     const SizedBox(width: 8),
-                                    const Text('내 지갑', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white)),
+                                    const Text('나의 성장 리워드', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white)),
                                     const Spacer(),
                                     TextButton(
                                       onPressed: () {
                                         Navigator.push(
                                           context,
                                           MaterialPageRoute(
-                                            builder: (context) => const RechargeScreen(),
+                                            builder: (context) => const PointHistoryScreen(),
                                           ),
                                         );
                                       },
@@ -266,7 +264,7 @@ class MyPageScreen extends ConsumerWidget {
                                         minimumSize: Size.zero,
                                         backgroundColor: Colors.white10,
                                       ),
-                                      child: const Text('충전/환급', style: TextStyle(color: Colors.white, fontSize: 12)),
+                                      child: const Text('내역 보기', style: TextStyle(color: Colors.white, fontSize: 12)),
                                     ),
                                   ],
                                 ),
@@ -274,9 +272,9 @@ class MyPageScreen extends ConsumerWidget {
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                                   children: [
-                                    _buildWalletItem('보유 예치금', '${user.points} P'),
+                                    _buildWalletItem('보유 성장 포인트', '${user.points} P'),
                                     Container(width: 1, height: 40, color: Colors.white12),
-                                    _buildWalletItem('누적 획득 상금', '0 P', isHighlight: true),
+                                    _buildWalletItem('성장 레벨', 'Lv. $level', isHighlight: true),
                                   ],
                                 ),
                               ],
@@ -288,13 +286,10 @@ class MyPageScreen extends ConsumerWidget {
                           const Text('내 활동 및 스토어', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
                           const SizedBox(height: 16),
                           
-                          _buildMenuListItem(context, Icons.receipt_long, '결제/이용 내역', null, onTap: () {
+                          _buildMenuListItem(context, Icons.receipt_long, '성장 포인트 내역', null, onTap: () {
                             Navigator.push(context, MaterialPageRoute(builder: (context) => const PointHistoryScreen()));
                           }),
-                          _buildMenuListItem(context, Icons.account_balance, '포인트 환급 신청', null, onTap: () {
-                            Navigator.push(context, MaterialPageRoute(builder: (context) => RefundScreen(currentPoints: user.points)));
-                          }),
-                          _buildMenuListItem(context, Icons.storefront, '스토어 (아바타 / 부활권 구매)', 'New!', iconColor: Colors.amberAccent, onTap: () {
+                          _buildMenuListItem(context, Icons.storefront, '성장 포인트 스토어 (아바타 / 아이템)', 'New!', iconColor: Colors.amberAccent, onTap: () {
                             Navigator.push(context, MaterialPageRoute(builder: (context) => const StoreScreen()));
                           }),
                           _buildMenuListItem(context, Icons.library_books, '진행 중인 챌린지', null, onTap: () {

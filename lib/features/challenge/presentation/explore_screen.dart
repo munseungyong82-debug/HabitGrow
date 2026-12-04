@@ -197,7 +197,7 @@ class ExploreScreen extends ConsumerWidget {
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      Text('참가비 ${challenge.deposit} P', style: const TextStyle(color: Color(0xFFE5D5B5), fontSize: 12, fontWeight: FontWeight.bold)),
+                      const Text('무료 참여 · +100 P 보상', style: TextStyle(color: Color(0xFFE5D5B5), fontSize: 12, fontWeight: FontWeight.bold)),
                       const Spacer(),
                       Text('${challenge.participantsCount}${l10n.participating}', style: const TextStyle(color: Colors.white38, fontSize: 12)),
                     ],

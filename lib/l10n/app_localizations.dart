@@ -443,7 +443,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAccountWarning.
   ///
   /// In ko, this message translates to:
-  /// **'모든 예치금과 챌린지 기록이 영구적으로 삭제되며 복구할 수 없습니다.'**
+  /// **'모든 성장 포인트와 챌린지 기록이 영구적으로 삭제되며 복구할 수 없습니다.'**
   String get deleteAccountWarning;
 
   /// No description provided for @deleteAccountBtn.
