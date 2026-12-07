@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -319,65 +320,46 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             ),
                             const SizedBox(height: 36),
                             
-                            // Apple 로그인 버튼
-                            ElevatedButton.icon(
-                              onPressed: () {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(content: Text('Apple 로그인 기능은 추후 지원됩니다.')),
-                                );
-                              },
-                              icon: const Icon(Icons.apple, size: 24),
-                              label: Text(l10n.loginApple, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.black,
-                                foregroundColor: Colors.white,
-                                padding: const EdgeInsets.symmetric(vertical: 16),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                  side: const BorderSide(color: Colors.white38),
+                            // iOS/macOS에서는 타사 소셜 로그인을 숨기고 자체 이메일 로그인만 제공 (App Review 4.8 준수)
+                            if (kIsWeb || (defaultTargetPlatform != TargetPlatform.iOS && defaultTargetPlatform != TargetPlatform.macOS)) ...[
+                              // Google 로그인 버튼 (Android / Web)
+                              ElevatedButton(
+                                onPressed: _isLoading ? null : _handleGoogleSignIn,
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.white,
+                                  foregroundColor: Colors.black87,
+                                  disabledBackgroundColor: Colors.white70,
+                                  padding: const EdgeInsets.symmetric(vertical: 12),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  elevation: 0,
                                 ),
-                                elevation: 0,
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-
-                            // Google 로그인 버튼 (실제 연동)
-                            ElevatedButton(
-                              onPressed: _isLoading ? null : _handleGoogleSignIn,
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.white,
-                                foregroundColor: Colors.black87,
-                                disabledBackgroundColor: Colors.white70,
-                                padding: const EdgeInsets.symmetric(vertical: 12),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                elevation: 0,
-                              ),
-                              child: _isLoading
-                                  ? const SizedBox(
-                                      height: 24,
-                                      width: 24,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2.5,
-                                        color: Colors.black87,
-                                      ),
-                                    )
-                                  : Row(
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                      children: [
-                                        const Icon(Icons.g_mobiledata, size: 32),
-                                        const SizedBox(width: 4),
-                                        Text(
-                                          l10n.loginGoogle,
-                                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                                child: _isLoading
+                                    ? const SizedBox(
+                                        height: 24,
+                                        width: 24,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2.5,
+                                          color: Colors.black87,
                                         ),
-                                      ],
-                                    ),
-                            ),
-                            const SizedBox(height: 12),
+                                      )
+                                    : Row(
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        children: [
+                                          const Icon(Icons.g_mobiledata, size: 32),
+                                          const SizedBox(width: 4),
+                                          Text(
+                                            l10n.loginGoogle,
+                                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                                          ),
+                                        ],
+                                      ),
+                              ),
+                              const SizedBox(height: 12),
+                            ],
 
-                            // 이메일 로그인 버튼
+                            // 이메일 로그인 버튼 (iOS에서는 메인 골드 버튼으로 강조)
                             ElevatedButton.icon(
                               onPressed: _isLoading
                                   ? null
@@ -390,12 +372,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               icon: const Icon(Icons.mail_outline, size: 22),
                               label: Text(l10n.loginEmail, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFF171721),
-                                foregroundColor: Colors.white,
+                                backgroundColor: (!kIsWeb && (defaultTargetPlatform == TargetPlatform.iOS || defaultTargetPlatform == TargetPlatform.macOS))
+                                    ? const Color(0xFFE5D5B5)
+                                    : const Color(0xFF171721),
+                                foregroundColor: (!kIsWeb && (defaultTargetPlatform == TargetPlatform.iOS || defaultTargetPlatform == TargetPlatform.macOS))
+                                    ? Colors.black
+                                    : Colors.white,
                                 padding: const EdgeInsets.symmetric(vertical: 16),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(12),
-                                  side: const BorderSide(color: Colors.white12),
+                                  side: BorderSide(
+                                    color: (!kIsWeb && (defaultTargetPlatform == TargetPlatform.iOS || defaultTargetPlatform == TargetPlatform.macOS))
+                                        ? Colors.transparent
+                                        : Colors.white12,
+                                  ),
                                 ),
                                 elevation: 0,
                               ),

@@ -42,7 +42,7 @@ class AuthRepository {
           'title': '매일 아침 6시 기상',
           'category': '미라클모닝',
           'iconCodePoint': 0xe6e8,
-          'stakedPoints': 10000,
+          'stakedPoints': 0,
           'isCompletedToday': false,
           'joinedAt': FieldValue.serverTimestamp(),
         }).timeout(const Duration(seconds: 3));
@@ -52,7 +52,7 @@ class AuthRepository {
           'title': '하루 물 2리터 마시기',
           'category': '건강',
           'iconCodePoint': 0xe6a5,
-          'stakedPoints': 5000,
+          'stakedPoints': 0,
           'isCompletedToday': true,
           'joinedAt': FieldValue.serverTimestamp(),
         }).timeout(const Duration(seconds: 3));

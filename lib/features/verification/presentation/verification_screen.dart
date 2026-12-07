@@ -35,11 +35,13 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
 
       if (photo != null) {
         final bytes = await photo.readAsBytes();
+        if (!mounted) return;
         setState(() {
           _imageBytes = bytes;
         });
       }
     } catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('이미지를 불러오지 못했습니다: $e')),
       );
